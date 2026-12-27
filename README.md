@@ -1,7 +1,8 @@
 # Bible a Year
 
 Aplicación web **100 % frontend y estática** con [SvelteKit](https://svelte.dev/docs/kit)
-y [Bun](https://bun.sh), lista para desplegar en **GitHub Pages**.
+y [Bun](https://bun.sh), con [DaisyUI](https://daisyui.com) + Tailwind CSS 4, lista para
+ desplegar en **GitHub Pages**.
 
 ## Requisitos
 
@@ -21,6 +22,7 @@ bun run preview    # sirve ./build localmente
 ## Estructura
 
 ```
+src/app.css             Tailwind CSS + plugin de DaisyUI (temas light/dark)
 src/routes/+layout.ts   prerender = true para todo el sitio
 src/routes/+page.svelte página de ejemplo
 static/                 archivos copiados tal cual a build/ (favicon, robots, .nojekyll)

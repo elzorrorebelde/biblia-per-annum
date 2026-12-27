@@ -2,27 +2,12 @@
 	let count = $state(0);
 </script>
 
-<main>
-	<h1>Bible a Year</h1>
-	<p>Aplicación web estática hecha con SvelteKit y Bun.</p>
-	<button onclick={() => count++}>Contador: {count}</button>
+<main class="hero min-h-dvh">
+	<div class="hero-content text-center">
+		<div class="max-w-md space-y-4">
+			<h1 class="text-4xl font-bold">Bible a Year</h1>
+			<p class="opacity-70">Aplicación web estática hecha con SvelteKit, Bun y DaisyUI.</p>
+			<button class="btn btn-primary" onclick={() => count++}>Contador: {count}</button>
+		</div>
+	</div>
 </main>
-
-<style>
-	main {
-		display: grid;
-		place-content: center;
-		gap: 1rem;
-		min-height: 100dvh;
-		font-family: system-ui, sans-serif;
-		text-align: center;
-	}
-
-	button {
-		padding: 0.5rem 1rem;
-		border: 1px solid currentColor;
-		border-radius: 0.5rem;
-		background: none;
-		cursor: pointer;
-	}
-</style>
