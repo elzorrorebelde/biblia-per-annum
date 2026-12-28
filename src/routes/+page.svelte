@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import { appHref } from '#lib/urls.ts';
   import DataModal from '#lib/components/DataModal.svelte';
   import LocalePicker from '#lib/components/LocalePicker.svelte';
+  import SiteFooter from '#lib/components/SiteFooter.svelte';
   import SocialMeta from '#lib/components/SocialMeta.svelte';
   import YearGrid from '#lib/components/YearGrid.svelte';
   import { createBackup } from '#lib/backup.ts';
@@ -175,16 +176,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       <section aria-label={m.about_title()}>
         <div class="rounded-box border border-base-300 bg-base-200/40 p-6">
           <p class="leading-relaxed opacity-80">
-            El plan de lectura fue desarrollado por el Dr. Taylor Marshall y la fuente de las
-            Biblias (ediciones EPUB en ocho idiomas) proviene del proyecto
+            {m.about_plan()}
             <a
               class="link link-primary"
               href="https://scriptura.fsspx.org/"
               rel="noopener noreferrer"
               target="_blank"
             >
-              Scriptura
-            </a>, de la Fraternidad Sacerdotal San Pío X.
+              {m.about_scriptura()}
+            </a>{m.about_plan_after()}
           </p>
           <p class="mt-3 text-sm opacity-60">{m.about_no_affiliation()}</p>
           <p class="mt-2 text-xs opacity-60">
@@ -201,6 +201,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         </div>
       </section>
     </main>
+
+    <SiteFooter />
   </div>
 
   <div class="drawer-side z-50">

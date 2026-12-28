@@ -26,6 +26,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import EditionPicker from '#lib/components/EditionPicker.svelte';
   import MarginNote from '#lib/components/MarginNote.svelte';
   import ReadingSection from '#lib/components/ReadingSection.svelte';
+  import SiteFooter from '#lib/components/SiteFooter.svelte';
   import SocialMeta from '#lib/components/SocialMeta.svelte';
   import { loadBook, loadCanon, loadIndex, loadPlan } from '#lib/data.ts';
   import { citation, dateLabelForDay, dayOfYear } from '#lib/format.ts';
@@ -863,6 +864,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       </footer>
     {/if}
   </main>
+
+  <SiteFooter />
 
   {#if returnTarget}
     <div class="return-chip">
