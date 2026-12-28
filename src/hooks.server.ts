@@ -62,14 +62,15 @@ const paraglideHandle: Handle = async ({ event, resolve }) =>
   );
 
 /**
- * `/` y `/b` sin prefijo de idioma redirigen al idioma del usuario (o a `/en`).
+ * `/`, `/b` y `/privacy` sin prefijo de idioma redirigen al idioma del usuario
+ * (o a `/en`).
  * Se usa 302 (temporal): la elección depende de cookie/Accept-Language, así que
  * el navegador no debe cachear la redirección. En build (prerender) el stub
  * estático de `scripts/build-redirects.ts` afina el idioma en el navegador.
  */
 export const handle: Handle = async (input) => {
   const pathname = input.event.url.pathname;
-  if (pathname === '/' || pathname === '/b') {
+  if (pathname === '/' || pathname === '/b' || pathname === '/privacy') {
     const locale = building
       ? baseLocale
       : preferredLocale(

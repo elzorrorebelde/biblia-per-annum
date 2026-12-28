@@ -50,6 +50,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content={m.app_short_name()} />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  {#if !dev}
+    <!-- GoatCounter: analítica sin cookies, sólo en producción (ver /<idioma>/privacy). -->
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- etiqueta <script> literal, sin datos externos -->
+    {@html `<script data-goatcounter="https://biblia-per-annum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`}
+  {/if}
 </svelte:head>
 
 {@render children()}

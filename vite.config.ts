@@ -37,7 +37,13 @@ const settings = JSON.parse(fs.readFileSync('./project.inlang/settings.json', 'u
 const prerenderEntries: ('*' | `/${string}`)[] = [
   '*',
   ...settings.locales.flatMap(
-    (locale) => [`/${locale}`, `/${locale}/b`, `/${locale}/manifest.webmanifest`] as `/${string}`[]
+    (locale) =>
+      [
+        `/${locale}`,
+        `/${locale}/b`,
+        `/${locale}/privacy`,
+        `/${locale}/manifest.webmanifest`
+      ] as `/${string}`[]
   )
 ];
 

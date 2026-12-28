@@ -21,7 +21,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import { m } from '#lib/paraglide/messages';
 
   const SOURCE_URL = 'https://github.com/elzorrorebelde/biblia-per-annum';
-  const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
   const SCRIPTURA_URL = 'https://scriptura.fsspx.org/';
   const PLAN_URL =
     'https://nsti.com/module-2/worksheet-read-new-testament-1-year/nsti-read-bible-in-a-year/';
@@ -32,6 +31,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   let locale = $derived(getLocale());
   let homeHref = $derived(appHref('/', locale));
   let readerHref = $derived(appHref('/b', locale));
+  let privacyHref = $derived(appHref('/privacy', locale));
   let day1Href = $derived(`${readerHref}?d=1`);
 </script>
 
@@ -43,6 +43,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         <p class="font-semibold">{m.app_title()}</p>
         <p class="max-w-xs leading-relaxed opacity-70">{m.card_subtitle()}</p>
         <p class="max-w-xs text-xs leading-relaxed opacity-60">{m.footer_privacy()}</p>
+        <p class="max-w-xs text-xs leading-relaxed opacity-60">
+          {m.footer_privacy_no_ads()}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+          <a class="link link-hover" href={privacyHref}><s>{m.footer_privacy_tracking()}</s></a>
+        </p>
       </div>
 
       <nav aria-label={m.footer_reading_title()}>
@@ -61,15 +66,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         <a class="link link-hover" href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
           {m.footer_source()}
         </a>
-        <a
-          class="link link-hover"
-          href={LICENSE_URL}
-          target="_blank"
-          rel="noopener noreferrer license"
-        >
-          {m.footer_license()}
-        </a>
         <p class="max-w-xs text-xs leading-relaxed opacity-60">{m.footer_free_software()}</p>
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+        <a class="link link-hover" href={privacyHref}>{m.privacy_title()}</a>
       </nav>
 
       <nav aria-label={m.footer_credits_title()}>

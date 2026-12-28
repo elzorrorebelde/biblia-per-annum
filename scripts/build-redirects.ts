@@ -15,10 +15,10 @@
   along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Sustituye las páginas de redirección que SvelteKit prerenderiza para `/` y
- * `/b` por un HTML con la tarjeta social del idioma inglés.
+ * Sustituye las páginas de redirección que SvelteKit prerenderiza para `/`,
+ * `/b` y `/privacy` por un HTML con la tarjeta social del idioma inglés.
  *
- * `/` y `/b` no son páginas reales (redirigen al idioma del navegador o a `/en` y `/en/b`), así que el
+ * `/`, `/b` y `/privacy` no son páginas reales (redirigen al idioma del navegador o a `/en`, `/en/b` y `/en/privacy`), así que el
  * HTML que genera SvelteKit no lleva metaetiquetas y los crawlers no ven
  * ninguna tarjeta. Este stub conserva la redirección (JS + meta refresh) y añade
  * las etiquetas twitter y og con la tarjeta inglesa (`cards/en.jpg`), la primera edición del
@@ -139,7 +139,8 @@ ${refresh}    <script>
 
 const pages: (StubOptions & { file: string })[] = [
   { file: 'index.html', route: '', metaRefresh: true },
-  { file: 'b.html', route: '/b', metaRefresh: false }
+  { file: 'b.html', route: '/b', metaRefresh: false },
+  { file: 'privacy.html', route: '/privacy', metaRefresh: false }
 ];
 
 for (const page of pages) {
