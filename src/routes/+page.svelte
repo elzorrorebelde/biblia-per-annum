@@ -200,6 +200,56 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           </p>
         </div>
       </section>
+
+      <section class="mt-10" aria-labelledby="sites-title">
+        <h2 id="sites-title" class="mb-3 text-xl">{m.sites_title()}</h2>
+        <ul class="grid gap-4 sm:grid-cols-2">
+          <li class="rounded-box border border-base-300 bg-base-200/40 p-5">
+            <a
+              class="link font-semibold link-primary"
+              href="https://scriptura.fsspx.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              scriptura.fsspx.org
+            </a>
+            <p class="mt-2 text-sm leading-relaxed opacity-80">{m.sites_scriptura()}</p>
+          </li>
+          <li class="rounded-box border border-base-300 bg-base-200/40 p-5">
+            <a
+              class="link font-semibold link-primary"
+              href="https://calmet.cc/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              calmet.cc
+            </a>
+            <p class="mt-2 text-sm leading-relaxed opacity-80">{m.sites_calmet()}</p>
+          </li>
+          <li class="rounded-box border border-base-300 bg-base-200/40 p-5">
+            <a
+              class="link font-semibold link-primary"
+              href="https://sermonry.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              sermonry.com
+            </a>
+            <p class="mt-2 text-sm leading-relaxed opacity-80">{m.sites_sermonry()}</p>
+          </li>
+          <li class="rounded-box border border-base-300 bg-base-200/40 p-5">
+            <a
+              class="link font-semibold link-primary"
+              href="https://sacra-traditio.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              sacra-traditio.org
+            </a>
+            <p class="mt-2 text-sm leading-relaxed opacity-80">{m.sites_sacra()}</p>
+          </li>
+        </ul>
+      </section>
     </main>
 
     <SiteFooter />
