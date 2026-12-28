@@ -37,7 +37,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <footer class="mt-8 w-full bg-black text-white">
   <div class="mx-auto w-full max-w-4xl px-4 pt-8 pb-10 text-sm">
-    <div class="footer gap-8 sm:footer-horizontal sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Sin `footer-horizontal`: fuerza `grid-auto-flow: column`, que con
+         `grid-cols-2` manda las dos últimas columnas a pistas implícitas y
+         estrangula las explícitas (el texto se solapaba en tablet). -->
+    <div class="footer gap-8 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <h2 class="section-label">{m.footer_project_title()}</h2>
         <p class="font-semibold">{m.app_title()}</p>
