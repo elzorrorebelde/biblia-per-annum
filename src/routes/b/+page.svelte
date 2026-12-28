@@ -189,9 +189,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   /** Posición de lectura actual (versículo ancla + offset en el viewport). */
   function positionSnapshot(): { anchor?: string; offset?: number } {
-    const el = currentAnchorEl();
+    const scroll = readingScrollY();
+    const el = currentAnchorEl(scroll);
     if (!el) return {};
-    return { anchor: el.dataset.verse, offset: Math.round(el.getBoundingClientRect().top) };
+    return {
+      anchor: el.dataset.verse,
+      offset: Math.round(el.getBoundingClientRect().top + window.scrollY - scroll)
+    };
   }
 
   function navKey(url: string, state: HistoryState): string {
@@ -430,12 +434,29 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
   }
 
+  /**
+   * Scroll máximo del contenido de lectura: la posición en la que los botones
+   * del final (marcar/desmarcar y regresar) quedan a la vista. Lo que quede
+   * debajo (el pie del sitio) no cuenta ni para el progreso ni para la posición.
+   */
+  function readingScrollMax(): number {
+    const footer = mainEl?.querySelector<HTMLElement>('[data-reading-footer]');
+    const end = footer ?? mainEl?.lastElementChild ?? mainEl;
+    if (!end) return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const endBottom = end.getBoundingClientRect().bottom + window.scrollY;
+    return Math.max(1, Math.round(endBottom - window.innerHeight));
+  }
+
+  /** Scroll efectivo de lectura: descarta lo que se pase del final del contenido. */
+  function readingScrollY(): number {
+    return Math.min(window.scrollY, readingScrollMax());
+  }
+
   function updateScroll(): void {
-    const doc = document.documentElement;
-    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const max = readingScrollMax();
     const y = window.scrollY;
-    // Al final de la página scrollY puede quedar unas fracciones/px por debajo de
-    // max (redondeos del navegador): lo tratamos como 100 % para que la barra
+    // Al final del contenido scrollY puede quedar unas fracciones/px por debajo
+    // de max (redondeos del navegador): lo tratamos como 100 % para que la barra
     // no deje un cabo sin colorear.
     const remaining = max - y;
     const ratio = remaining <= 2 ? 1 : Math.min(1, Math.max(0, y / max));
@@ -451,22 +472,28 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     ) {
       return;
     }
-    const anchorEl = currentAnchorEl();
+    // Si el scroll se pasa del final de la lectura, se guarda el tope.
+    const readingY = Math.min(y, max);
+    const anchorEl = currentAnchorEl(readingY);
     store.setScroll(day, {
       anchor: anchorEl?.dataset.verse,
-      offset: anchorEl ? Math.round(anchorEl.getBoundingClientRect().top) : undefined,
+      offset: anchorEl
+        ? Math.round(anchorEl.getBoundingClientRect().top + window.scrollY - readingY)
+        : undefined,
       ratio
     });
   }
 
-  function currentAnchorEl(): HTMLElement | undefined {
+  /** Último versículo cuyo borde superior ya pasó el encabezado a ese scroll. */
+  function currentAnchorEl(scroll: number): HTMLElement | undefined {
     if (!verseEls.length) return undefined;
     let lo = 0;
     let hi = verseEls.length - 1;
     let best: HTMLElement | null = null;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      if (verseEls[mid].getBoundingClientRect().top <= HEADER_OFFSET) {
+      const docTop = verseEls[mid].getBoundingClientRect().top + window.scrollY;
+      if (docTop <= scroll + HEADER_OFFSET) {
         best = verseEls[mid];
         lo = mid + 1;
       } else {
@@ -534,15 +561,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       const el = verseEls.find((node) => node.dataset.verse === pos.anchor);
       if (el) {
         const offset = pos.offset ?? -HEADER_OFFSET;
-        window.scrollTo({
-          top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset))
-        });
+        const top = el.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top: Math.max(0, Math.min(Math.round(top), readingScrollMax())) });
         return;
       }
     }
     if (pos) {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      window.scrollTo({ top: Math.round(pos.ratio * max) });
+      window.scrollTo({ top: Math.round(pos.ratio * readingScrollMax()) });
       return;
     }
     window.scrollTo({ top: 0 });
