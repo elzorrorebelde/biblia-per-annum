@@ -1,0 +1,156 @@
+[
+  {
+    "lang": "de",
+    "file": "allioli.epub",
+    "title": "Die Heilige Schrift des Alten und Neuen Testamentes – Joseph Franz Allioli",
+    "creator": "Joseph Franz Allioli (Übersetzung und Anmerkungen)",
+    "language": "de",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1830",
+    "bytes": 7945960,
+    "sha256": "89f135e36fd0c3b918b3e013e392fe8fc4250d97d0edf9688e8b073112cccc4a"
+  },
+  {
+    "lang": "en",
+    "file": "challoner.epub",
+    "title": "The Holy Bible – Douay-Rheims Version, Challoner Revision",
+    "creator": "English College of Douay and Rheims (translation); Richard Challoner (revision)",
+    "language": "en",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1582",
+    "bytes": 3509118,
+    "sha256": "86c3fcf2edf27e61a8f18ba047a4bd10af85ac2210af340f66c8b0ab8743f8f9"
+  },
+  {
+    "lang": "en",
+    "file": "haydock.epub",
+    "title": "The Holy Bible – Haydock’s Catholic Family Bible and Commentary",
+    "creator": "English College of Douay and Rheims (translation); Richard Challoner (revision); George Leo Haydock (commentary)",
+    "language": "en",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1811",
+    "bytes": 7565156,
+    "sha256": "6611f4c391a88ac36e748931350d5354e1336e9b99212f6857cb94314e4d2e52"
+  },
+  {
+    "lang": "es",
+    "file": "scio.epub",
+    "title": "La Santa Biblia – Felipe Scío de San Miguel",
+    "creator": "Felipe Scío de San Miguel (traducción y notas)",
+    "language": "es",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1790",
+    "bytes": 10526665,
+    "sha256": "cc40a1a0068a525a5c8f8000c08ac46b27ae6db6cd2744612257d1e352834330"
+  },
+  {
+    "lang": "es",
+    "file": "straubinger.epub",
+    "title": "La Santa Biblia – Mons. Juan Straubinger",
+    "creator": "Juan Straubinger (traducción y notas)",
+    "language": "es",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1944",
+    "bytes": 6201534,
+    "sha256": "172c6ff54f9cf6e6f868a5e4566a649a2ee95b742f19ecac8eefa4c96fb3ca3c"
+  },
+  {
+    "lang": "es",
+    "file": "torres.epub",
+    "title": "Biblia de Torres Amat",
+    "creator": "Félix Torres Amat (traducción y notas); Gustave Doré (láminas)",
+    "language": "es",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1883",
+    "bytes": 96353129,
+    "sha256": "3933e42891610e2844f0145d3ee6dbcbde599333802484ea921cf39011783eb7"
+  },
+  {
+    "lang": "fr",
+    "file": "crampon.epub",
+    "title": "La Sainte Bible traduite sur les textes originaux – A. Crampon",
+    "creator": "Augustin Crampon",
+    "language": "fr",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1894",
+    "bytes": 13378919,
+    "sha256": "beb6bb9c88bb2abf6a3515048c7244528708293c5319c5e7ebcca6cb90e89db7"
+  },
+  {
+    "lang": "fr",
+    "file": "fillion.epub",
+    "title": "La Sainte Bible commentée d'après la Vulgate – Louis-Claude Fillion",
+    "creator": "Louis-Claude Fillion",
+    "language": "fr",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1922",
+    "bytes": 73431131,
+    "sha256": "604e2f468acf248fd681a21e94d8aad724bff9eb21401b055dcf13d92a41f56b"
+  },
+  {
+    "lang": "fr",
+    "file": "tour.epub",
+    "title": "La Sainte Bible – Grande Bible de Tours",
+    "creator": "Jean-Jacques Bourrassé et Pierre Janvier",
+    "language": "fr",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1866",
+    "bytes": 100407885,
+    "sha256": "575cafc75a05d5dd144154f5d044dad598b8048377327228687bbf5c32116999"
+  },
+  {
+    "lang": "fr",
+    "file": "vigouroux.epub",
+    "title": "La Sainte Bible selon la Vulgate – Glaire et Vigouroux",
+    "creator": "Jean-Baptiste Glaire (traduction et notes) ; Fulcran Vigouroux (introductions, notes complémentaires et appendices)",
+    "language": "fr",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1905",
+    "bytes": 5411494,
+    "sha256": "33c6dc412b48707a4ae525978e5aa8f6534e82f217e8bde7c8779815d22536bf"
+  },
+  {
+    "lang": "it",
+    "file": "martini.epub",
+    "title": "La Sacra Bibbia – Antonio Martini",
+    "creator": "Antonio Martini (traduzione e annotazioni)",
+    "language": "it",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1841",
+    "bytes": 9338386,
+    "sha256": "3423eb7e2b6589a32a0af5de2b41b6cc9090925d4b8555afe3ff3ec7071947ea"
+  },
+  {
+    "lang": "la",
+    "file": "vulgata.epub",
+    "title": "Biblia Sacra juxta Vulgatam Clementinam",
+    "creator": "S. Hieronymus (versio) ; Michael Tweedale (editio)",
+    "language": "la",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1592",
+    "bytes": 6868358,
+    "sha256": "d29502c54e2588f7d88d45d006f730b7ce5f68ae2e0c0075b28e3cadb2154c38"
+  },
+  {
+    "lang": "pl",
+    "file": "kozlowski.epub",
+    "title": "Biblia łacińsko-polska – ks. Jakub Wujek",
+    "creator": "Jakub Wujek (przekład, Wykład); Giovanni Stefano Menochio (komentarz); Szymon Marcin Kozłowski (wydanie)",
+    "language": "pl",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1599",
+    "bytes": 9433418,
+    "sha256": "c6e2e02c5e48667be21268e72409b79f91472677f971955532b14a412bfccfdc"
+  },
+  {
+    "lang": "pt",
+    "file": "farinha.epub",
+    "title": "Bíblia Sagrada – versão do Padre Antônio Pereira de Figueiredo, com comentários do Padre Santos Farinha",
+    "creator": "Antônio Pereira de Figueiredo (tradução); Manuel José dos Santos Farinha (comentários e anotações)",
+    "language": "pt",
+    "publisher": "Scriptura – scriptura.fsspx.org",
+    "date": "1791",
+    "bytes": 74590198,
+    "sha256": "0bdd0350d63bc3ffb110c3e6bc2018aeff69befb63c69d5b9cb77c5af7d68f52"
+  }
+]

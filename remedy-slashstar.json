@@ -1,0 +1,24 @@
+{
+  "headerFile": "./header.txt",
+  "style": "slashstar",
+  "includes": ["src/**/*.ts", "src/**/*.css", "*.js", "vite.config.ts"],
+  "excludes": [
+    ".devenv/**",
+    ".git/**",
+    ".pi/**",
+    ".agents/**",
+    "node_modules/**",
+    ".svelte-kit/**",
+    "build/**",
+    "static/**",
+    "data/**",
+    "result*"
+  ],
+  "owners": [
+    {
+      "identifier": "Jorge Javier Araya Navarro <jorgearaya@pm.me>",
+      "emails": ["jorge@esavara.cr"],
+      "since": "74f52bf80f7e342252cec5598cccfe6182abf902"
+    }
+  ]
+}

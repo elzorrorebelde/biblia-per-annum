@@ -33,3 +33,6 @@ devenv.local.yaml
 
 # pre-commit
 .pre-commit-config.yaml
+
+# Biblias EPUB descargadas (≈400 MB, no versionar)
+data/epubs/

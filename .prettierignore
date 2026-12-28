@@ -1,0 +1,18 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Datos generados / descargados
+/static/data
+/data
+/build
+/.svelte-kit
+/.devenv
+
+# Config de agente y skills vendored
+/.pi
+/.agents/skills
+/skills-lock.json

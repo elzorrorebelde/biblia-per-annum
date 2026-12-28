@@ -1,0 +1,366 @@
+Date,OT,Psalms_Wisdom,NT
+Jan 1,Gn 1-2,Ps 1,Mt 1
+Jan 2,Gn 3-4,Ps 2,Mt 2
+Jan 3,Gn 5-6,Ps 3,Mt 3
+Jan 4,Gn 7-8,Ps 4,Mt 4
+Jan 5,Gn 9-10,Ps 5,Mt 5:1-26
+Jan 6,Gn 11-12,Ps 6,Mt 5:27-48
+Jan 7,Gn 13-14,Ps 7,Mt 6:1-18
+Jan 8,Gn 15-16,Ps 8,Mt 6:19-34
+Jan 9,Gn 17-18,Ps 9,Mt 7
+Jan 10,Gn 19-20,Ps 10,Mt 8:1-17
+Jan 11,Gn 21-22,Ps 11,Mt 8:18-34
+Jan 12,Gn 23-24,Ps 12,Mt 9:1-17
+Jan 13,Gn 25-26,Ps 13,Mt 9:18-38
+Jan 14,Gn 27-28,Ps 14,Mt 10:1-20
+Jan 15,Gn 29-30,Ps 15,Mt 10:21-42
+Jan 16,Gn 31-32,Ps 16,Mt 11
+Jan 17,Gn 33-35,Ps 17,Mt 12:1-23
+Jan 18,Gn 36-38,Ps 18,Mt 12:24-50
+Jan 19,Gn 39-40,Ps 19,Mt 13:1-30
+Jan 20,Gn 41-42,Ps 20,Mt 13:31-58
+Jan 21,Gn 43-45,Ps 21,Mt 14:1-21
+Jan 22,Gn 46-48,Ps 22,Mt 14:22-36
+Jan 23,Gn 49-50,Ps 23,Mt 15:1-20
+Jan 24,Ex 1-3,Ps 24,Mt 15:21-39
+Jan 25,Ex 4-6,Ps 25,Mt 16
+Jan 26,Ex 7-8,Ps 26,Mt 17
+Jan 27,Ex 9-11,Ps 27,Mt 18:1-20
+Jan 28,Ex 12-13,Ps 28,Mt 18:21-35
+Jan 29,Ex 14-15,Ps 29,Mt 19
+Jan 30,Ex 16-18,Ps 30,Mt 20:1-16
+Jan 31,Ex 19-20,Ps 31,Mt 20:17-34
+Feb 1,Ex 21-22,Ps 32,Mt 21:1-22
+Feb 2,Ex 23-24,Ps 33,Mt 21:23-46
+Feb 3,Ex 25-26,Ps 34,Mt 22:1-22
+Feb 4,Ex 27-28,Ps 35,Mt 22:23-46
+Feb 5,Ex 29-30,Ps 36,Mt 23:1-22
+Feb 6,Ex 31-33,Ps 37,Mt 23:23-39
+Feb 7,Ex 34-35,Ps 38,Mt 24:1-28
+Feb 8,Ex 36-38,Ps 39,Mt 24:29-51
+Feb 9,Ex 39-40,Ps 40,Mt 25:1-30
+Feb 10,Lev 1-3,Ps 41,Mt 25:31-46
+Feb 11,Lev 4-5,Ps 42,Mt 26:1-25
+Feb 12,Lev 6-7,Ps 43,Mt 26:26-50
+Feb 13,Lev 8-10,Ps 44,Mt 26:51-75
+Feb 14,Lev 11-12,Ps 45,Mt 27:1-26
+Feb 15,Lev 13-14,Ps 46,Mt 27:27-50
+Feb 16,Lev 15-16,Ps 47,Mt 27:51-66
+Feb 17,Lev 17-18,Ps 48,Mt 28
+Feb 18,Lev 19-20,Ps 49,Mk 1:1-22
+Feb 19,Lev 21-22,Ps 50,Mk 1:23-45
+Feb 20,Lev 23-24,Ps 51,Mk 2
+Feb 21,Lev 25-27,Ps 52,Mk 3:1-19
+Feb 22,Num 1-2,Ps 53,Mk 3:20-35
+Feb 23,Num 3-4,Ps 54,Mk 4:1-20
+Feb 24,Num 5-6,Ps 55,Mk 4:21-41
+Feb 25,Num 7-8,Ps 56,Mk 5:1-20
+Feb 26,Num 9-10,Ps 57,Mk 5:21-43
+Feb 27,Num 11-12,Ps 58,Mk 6:1-29
+Feb 28,Num 13-14,Ps 59,Mk 6:30-56
+Mar 1,Num 15-16,Ps 60,Mk 7:1-13
+Mar 2,Num 17-18,Ps 61,Mk 7:14-37
+Mar 3,Num 19-20,Ps 62,Mk 8
+Mar 4,Num 21-22,Ps 63,Mk 9:1-29
+Mar 5,Num 23-24,Ps 64,Mk 9:30-50
+Mar 6,Num 25-26,Ps 65,Mk 10:1-31
+Mar 7,Num 27-28,Ps 66,Mk 10:32-52
+Mar 8,Num 29-30,Ps 67,Mk 11:1-18
+Mar 9,Num 31-32,Ps 68,Mk 11:19-33
+Mar 10,Num 33-34,Ps 69,Mk 12:1-27
+Mar 11,Num 35-36,Ps 70,Mk 12:28-44
+Mar 12,Dt 1-2,Ps 71,Mk 13:1-20
+Mar 13,Dt 3-4,Ps 72,Mk 13:21-37
+Mar 14,Dt 5-6,Ps 73,Mk 14:1-26
+Mar 15,Dt 7-8,Ps 74,Mk 14:27-53
+Mar 16,Dt 9-10,Ps 75,Mk 14:54-72
+Mar 17,Dt 11-12,Ps 76,Mk 15:1-25
+Mar 18,Dt 13-14,Ps 77,Mk 15:26-47
+Mar 19,Dt 15-16,Ps 78,Mk 16
+Mar 20,Dt 17-18,Ps 79,Lk 1:1-20
+Mar 21,Dt 19-20,Ps 80,Lk 1:21-38
+Mar 22,Dt 21-22,Ps 81,Lk 1:39-56
+Mar 23,Dt 23-24,Ps 82,Lk 1:57-80
+Mar 24,Dt 25-26,Ps 83,Lk 2:1-24
+Mar 25,Dt 27-28,Ps 84,Lk 2:25-52
+Mar 26,Dt 29-30,Ps 85,Lk 3
+Mar 27,Dt 31-32,Ps 86,Lk 4:1-30
+Mar 28,Dt 33-34,Ps 87,Lk 4:31-44
+Mar 29,Jos 1-2,Ps 88,Lk 5:1-16
+Mar 30,Jos 3-4,Ps 89,Lk 5:17-39
+Mar 31,Jos 5-6,Ps 90,Lk 6:1-26
+Apr 1,Jos 7-8,Ps 91,Lk 6:27-49
+Apr 2,Jos 9-10,Ps 92,Lk 7:1-30
+Apr 3,Jos 11-12,Ps 93,Lk 7:31-50
+Apr 4,Jos 13-14,Ps 94,Lk 8:1-25
+Apr 5,Jos 15-16,Ps 95,Lk 8:26-56
+Apr 6,Jos 17-18,Ps 96,Lk 9:1-17
+Apr 7,Jos 19-20,Ps 97,Lk 9:18-36
+Apr 8,Jos 21-22,Ps 98,Lk 9:37-62
+Apr 9,Jos 23-24,Ps 99,Lk 10:1-24
+Apr 10,Judg 1-2,Ps 100,Lk 10:25-42
+Apr 11,Judg 3-4,Ps 101,Lk 11:1-28
+Apr 12,Judg 5-6,Ps 102,Lk 11:29-54
+Apr 13,Judg 7-8,Ps 103,Lk 12:1-31
+Apr 14,Judg 9-10,Ps 104,Lk 12:32-59
+Apr 15,Judg 11-12,Ps 105,Lk 13:1-22
+Apr 16,Judg 13-14,Ps 106,Lk 13:23-35
+Apr 17,Judg 15-16,Ps 107,Lk 14:1-24
+Apr 18,Judg 17-18,Ps 108,Lk 14:25-35
+Apr 19,Judg 19-21,Ps 109,Lk 15:1-10
+Apr 20,Ruth 1-2,Ps 110,Lk 15:11-32
+Apr 21,Ruth 3-4,Ps 111,Lk 16
+Apr 22,1Kg 1-2,Ps 112,Lk 17:1-19
+Apr 23,1Kg 3-4,Ps 113,Lk 17:20-37
+Apr 24,1Kg 5-6,Ps 114,Lk 18:1-23
+Apr 25,1Kg 7-8,Ps 115,Lk 18:24-43
+Apr 26,1Kg 9-10,Ps 116,Lk 19:1-27
+Apr 27,1Kg 11-12,Ps 117,Lk 19:28-48
+Apr 28,1Kg 13-14,Ps 118,Lk 20:1-26
+Apr 29,1Kg 15-16,Ps 119:1-24,Lk 20:27-47
+Apr 30,1Kg 17-18,Ps 119:25-48,Lk 21:1-19
+May 1,1Kg 19-20,Ps 119:49-72,Lk 21:20-38
+May 2,1Kg 21-22,Ps 119:73-96,Lk 22:1-30
+May 3,1Kg 23-24,Ps 119:97-120,Lk 22:31-46
+May 4,1Kg 25-26,Ps 119:121-144,Lk 22:47-71
+May 5,1Kg 27-28,Ps 119:145-176,Lk 23:1-25
+May 6,1Kg 29-31,Ps 120,Lk 23:26-56
+May 7,2Kg 1-2,Ps 121,Lk 24:1-35
+May 8,2Kg 3-4,Ps 122,Lk 24:36-53
+May 9,2Kg 5-6,Ps 123,Jn 1:1-28
+May 10,2Kg 7-8,Ps 124,Jn 1:29-51
+May 11,2Kg 9-10,Ps 125,Jn 2
+May 12,2Kg 11-12,Ps 126,Jn 3:1-18
+May 13,2Kg 13-14,Ps 127,Jn 3:19-36
+May 14,2Kg 15-16,Ps 128,Jn 4:1-30
+May 15,2Kg 17-18,Ps 129,Jn 4:31-54
+May 16,2Kg 19-20,Ps 130,Jn 5:1-24
+May 17,2Kg 21-22,Ps 131,Jn 5:25-47
+May 18,2Kg 23-24,Ps 132,Jn 6:1-21
+May 19,3Kg 1-2,Ps 133,Jn 6:22-44
+May 20,3Kg 3-4,Ps 134,Jn 6:45-71
+May 21,3Kg 5-6,Ps 135,Jn 7:1-27
+May 22,3Kg 7-8,Ps 136,Jn 7:28-53
+May 23,3Kg 9-10,Ps 137,Jn 8:1-27
+May 24,3Kg 11-12,Ps 138,Jn 8:28-59
+May 25,3Kg 13-14,Ps 139,Jn 9:1-23
+May 26,3Kg 15-16,Ps 140,Jn 9:24-41
+May 27,3Kg 17-18,Ps 141,Jn 10:1-23
+May 28,3Kg 19-20,Ps 142,Jn 10:24-42
+May 29,3Kg 21-22,Ps 143,Jn 11:1-29
+May 30,4Kg 1-2,Ps 144,Jn 11:30-57
+May 31,4Kg 3-4,Ps 145,Jn 12:1-28
+Jun 1,4Kg 5-6,Ps 146,Jn 12:28-50
+Jun 2,4Kg 7-8,Ps 147,Jn 13:1-20
+Jun 3,4Kg 9-10,Ps 148,Jn 13:21-38
+Jun 4,4Kg 11-12,Ps 149,Jn 14
+Jun 5,4Kg 13-14,Ps 150,Jn 15
+Jun 6,4Kg 15-16,Job 1,Jn 16
+Jun 7,4Kg 17-18,Job 2,Jn 17
+Jun 8,4Kg 19-20,Job 3,Jn 18:1-18
+Jun 9,4Kg 21-22,Job 4,Jn 18:19-40
+Jun 10,4Kg 23-25,Job 5,Jn 19:1-22
+Jun 11,1Par 1-2,Job 6,Jn 19:23-42
+Jun 12,1Par 3-4,Job 7,Jn 20
+Jun 13,1Par 5-6,Job 8,Jn 21
+Jun 14,1Par 7-8,Job 9,Acts 1
+Jun 15,1Par 9-10,Job 10,Acts 2:1-21
+Jun 16,1Par 11-12,Job 11,Acts 2:22-47
+Jun 17,1Par 13-14,Job 12,Acts 3
+Jun 18,1Par 15-16,Job 13,Acts 4:1-22
+Jun 19,1Par 17-18,Job 14,Acts 4:23-37
+Jun 20,1Par 19-20,Job 15,Acts 5:1-21
+Jun 21,1Par 21-22,Job 16,Acts 5:22-42
+Jun 22,1Par 23-24,Job 17,Acts 6
+Jun 23,1Par 25-26,Job 18,Acts 7:1-21
+Jun 24,1Par 27-29,Job 19,Acts 7:22-43
+Jun 25,2Par 1-2,Job 20,Acts 7:44-60
+Jun 26,2Par 3-4,Job 21,Acts 8:1-25
+Jun 27,2Par 5-6,Job 22,Acts 8:26-40
+Jun 28,2Par 7-8,Job 23,Acts 9:1-21
+Jun 29,2Par 9-10,Job 24,Acts 9:22-43
+Jun 30,2Par 11-12,Job 25,Acts 10:1-23
+Jul 1,2Par 13-14,Job 26,Acts 10:24-48
+Jul 2,2Par 15-16,Job 27,Acts 11
+Jul 3,2Par 17-18,Job 28,Acts 12
+Jul 4,2Par 19-20,Job 29,Acts 13:1-25
+Jul 5,2Par 21-22,Job 30,Acts 13:26-52
+Jul 6,2Par 23-24,Job 31,Acts 14
+Jul 7,2Par 25-26,Job 32,Acts 15:1-21
+Jul 8,2Par 27-28,Job 33,Acts 15:22-41
+Jul 9,2Par 29-30,Job 34,Acts 16:1-21
+Jul 10,2Par 31-32,Job 35,Acts 16:22-40
+Jul 11,2Par 33-34,Job 36,Acts 17:1-15
+Jul 12,2Par 35-36,Job 37,Acts 17:16-34
+Jul 13,1 Esd 1-2,Job 38,Acts 18
+Jul 14,1 Esd 3-4,Job 39,Acts 19:1-20
+Jul 15,1 Esd 5-6,Job 40,Acts 19:21-41
+Jul 16,1 Esd 7-8,Job 41,Acts 20:1-16
+Jul 17,1 Esd 9-10,Job 42,Acts 20:17-38
+Jul 18,2 Esd 1-2,Prv 1:1-16,Acts 21:1-17
+Jul 19,2 Esd 3-4,Prv 1:16-33,Acts 21:18-40
+Jul 20,2 Esd 5-6,Prv 2:1-15,Acts 22
+Jul 21,2 Esd 7-8,Prv 2:16-22,Acts 23:1-15
+Jul 22,2 Esd 9-10,Prv 3:1-18,Acts 23:16-35
+Jul 23,2 Esd 11-12,Prv 3:19-35,Acts 24
+Jul 24,2 Esd 13,Prv 4:1-19,Acts 25
+Jul 25,Tob 1-2,Prv 4:20-27,Acts 26
+Jul 26,Tob 3-4,Prv 5:1-14,Acts 27:1-26
+Jul 27,Tob 5-6,Prv 5:15-23,Acts 27:27-44
+Jul 28,Tob 7-8,Prv 6:1-19,Acts 28
+Jul 29,Tob 9-10,Prv 6:20-35,Rom 1
+Jul 30,Tob 11-12,Prv 7:1-9,Rom 2
+Jul 31,Tob 13-14,Prv 7:10-27,Rom 3
+Aug 1,Jdth 1-2,Prv 8:1-21,Rom 4
+Aug 2,Jdth 3-4,Prv 8:22-36,Rom 5
+Aug 3,Jdth 5-6,Prv 9:1-12,Rom 6
+Aug 4,Jdth 7-8,Prv 9:13-18,Rom 7
+Aug 5,Jdth 9-10,Prv 10:1-13,Rom 8:1-21
+Aug 6,Jdth 11-12,Prv 10:14-32,Rom 8:22-39
+Aug 7,Jdth 13-14,Prv 11:1-15,Rom 9:1-15
+Aug 8,Jdth 15-16,Prv 11:16-31,Rom 9:16-33
+Aug 9,Esth 1-3,Prv 12:1-14,Rom 10
+Aug 10,Esth 4-6,Prv 12:15-28,Rom 11:1-18
+Aug 11,Esth 7-9,Prv 13:1-12,Rom 11:19-36
+Aug 12,Esth 10-13,Prv 13:13-25,Rom 12
+Aug 13,Esth 14-16,Prv 14:1-18,Rom 13
+Aug 14,Isa 1-2,Prv 14:19-35,Rom 14
+Aug 15,Isa 3-4,Prv 15:1-18,Rom 15:1-13
+Aug 16,Isa 5-6,Prv 15:19-33,Rom 15:14-33
+Aug 17,Isa 7-8,Prv 16:1-16,Rom 16
+Aug 18,Isa 9-10,Prv 16:17-33,1Cor 1
+Aug 19,Isa 11-12,Prv 17:1-14,1Cor 2
+Aug 20,Isa 13-14,Prv 17:15-28,1Cor 3
+Aug 21,Isa 15-16,Prv 18:1-12,1Cor 4
+Aug 22,Isa 17-18,Prv 18:13-24,1Cor 5
+Aug 23,Isa 19-20,Prv 19:1-15,1Cor 6
+Aug 24,Isa 21-22,Prv 19:16-29,1Cor 7:1-19
+Aug 25,Isa 23-24,Prv 20:1-15,1Cor 7:20-40
+Aug 26,Isa 25-26,Prv 20:16-30,1Cor 8
+Aug 27,Isa 27-28,Prv 21:1-16,1Cor 9
+Aug 28,Isa 29-30,Prv 21:17-31,1Cor 10:1-18
+Aug 29,Isa 31-32,Prv 22:1-16,1Cor 10:19-33
+Aug 30,Isa 33-34,Prv 22:17-29,1Cor 11:1-16
+Aug 31,Isa 35-36,Prv 23:1-18,1Cor 11:17-34
+Sep 1,Isa 37-38,Prv 23:19-35,1Cor 12
+Sep 2,Isa 39-40,Prv 24:1-18,1Cor 13
+Sep 3,Isa 41-42,Prv 24:19-34,1Cor 14:1-20
+Sep 4,Isa 43-44,Prv 25:1-14,1Cor 14:21-40
+Sep 5,Isa 45-46,Prv 25:15-28,1Cor 15:1-28
+Sep 6,Isa 47-48,Prv 26:1-14,1Cor 15:29-58
+Sep 7,Isa 49-50,Prv 26:15-28,1Cor 16
+Sep 8,Isa 51-52,Prv 27:1-14,2Cor 1
+Sep 9,Isa 53-54,Prv 27:15-27,2Cor 2
+Sep 10,Isa 55-56,Prv 28:1-14,2Cor 3
+Sep 11,Isa 57-58,Prv 28:15-28,2Cor 4
+Sep 12,Isa 59-60,Prv 29:1-14,2Cor 5
+Sep 13,Isa 61-62,Prv 29:15-27,2Cor 6
+Sep 14,Isa 63-64,Prv 30:1-17,2Cor 7
+Sep 15,Isa 65-66,Prv 30:18-33,2Cor 8
+Sep 16,Jer 1-2,Prv 31:1-31,2Cor 9
+Sep 17,Jer 3-4,Eccl 1,2Cor 10
+Sep 18,Jer 5-6,Eccl 2,2Cor 11:1-15
+Sep 19,Jer 7-8,Eccl 3,2Cor 11:16-33
+Sep 20,Jer 9-10,Eccl 4,2Cor 12
+Sep 21,Jer 11-12,Eccl 5,2Cor 13
+Sep 22,Jer 13-14,Eccl 6,Gal 1
+Sep 23,Jer 15-16,Eccl 7,Gal 2
+Sep 24,Jer 17-18,Eccl 8,Gal 3
+Sep 25,Jer 19-20,Eccl 9,Gal 4
+Sep 26,Jer 21-22,Eccl 10,Gal 5
+Sep 27,Jer 23-24,Eccl 11,Gal 6
+Sep 28,Jer 25-26,Eccl 12,Eph 1
+Sep 29,Jer 27-28,Canticle 1,Eph 2
+Sep 30,Jer 29-30,Canticle 2,Eph 3
+Oct 1,Jer 31-32,Canticle 3,Eph 4
+Oct 2,Jer 33-34,Canticle 4,Eph 5:1-16
+Oct 3,Jer 35-36,Canticle 5,Eph 5:17-33
+Oct 4,Jer 37-38,Canticle 6,Eph 6
+Oct 5,Jer 39-40,Canticle 7,Phil 1
+Oct 6,Jer 41-42,Canticle 8,Phil 2
+Oct 7,Jer 43-44,Wis 1,Phil 3
+Oct 8,Jer 45-46,Wis 2,Phil 4
+Oct 9,Jer 47-48,Wis 3,Col 1
+Oct 10,Jer 49-50,Wis 4:1-9,Col 2
+Oct 11,Jer 51-52,Wis 4:10-20,Col 3
+Oct 12,Lam 1-2,Wis 5:1-14,Col 4
+Oct 13,Lam 3-5,Wis 5:15-23,1Thes 1
+Oct 14,Bar 1-2,Wis 6:1-16,1Thes 2
+Oct 15,Bar 3-4,Wis 6:17-25,1Thes 3
+Oct 16,Bar 5-6,Wis 7:1-22,1Thes 4
+Oct 17,Eze 1-2,Wis 7:23-30,1Thes 5
+Oct 18,Eze 3-4,Wis 8:1-11,2Thes 1
+Oct 19,Eze 5-6,Wis 8:12-21,2Thes 2
+Oct 20,Eze 7-8,Wis 9:1-9,2Thes 3
+Oct 21,Eze 9-10,Wis 9:10-18,1Tim 1
+Oct 22,Eze 11-12,Wis 10:1-8,1Tim 2
+Oct 23,Eze 13-14,Wis 10:9-21,1Tim 3
+Oct 24,Eze 15-16,Wis 11:1-14,1Tim 4
+Oct 25,Eze 17-18,Wis 11:15-26,1Tim 5
+Oct 26,Eze 19-20,Wis 12:1-11,1Tim 6
+Oct 27,Eze 21-22,Wis 12:12-27,2Tim 1
+Oct 28,Eze 23-24,Wis 13:1-9,2Tim 2
+Oct 29,Eze 25-26,Wis 13:10-19,2Tim 3
+Oct 30,Eze 27-28,Wis 14:1-11,2Tim 4
+Oct 31,Eze 29-30,Wis 14:12-31,Titus 1
+Nov 1,Eze 31-32,Wis 15:1-6,Titus 2
+Nov 2,Eze 33-34,Wis 15:7-19,Titus 3
+Nov 3,Eze 35-36,Wis 16:1-12,Philemon
+Nov 4,Eze 37-38,Wis 16:13-29,Heb 1
+Nov 5,Eze 39-40,Wis 17:1-10,Heb 2
+Nov 6,Eze 41-42,Wis 17:11-21,Heb 3
+Nov 7,Eze 43-44,Wis 18:1-19,Heb 4
+Nov 8,Eze 45-46,Wis 18:20-25,Heb 5
+Nov 9,Eze 47-48,Wis 19:1-12,Heb 6
+Nov 10,Dan 1-2,Wis 19:13-22,Heb 7
+Nov 11,Dan 3-4,Sir 1,Heb 8
+Nov 12,Dan 5-6,Sir 2,Heb 9
+Nov 13,Dan 7-8,Sir 3,Heb 10:1-18
+Nov 14,Dan 9-11,Sir 4,Heb 10:19-39
+Nov 15,Dan 12-14,Sir 5,Heb 11:1-19
+Nov 16,Osee 1-2,Sir 6,Heb 11:20-40
+Nov 17,Osee 3-4,Sir 7,Heb 12
+Nov 18,Osee 5-6,Sir 8,Heb 13
+Nov 19,Osee 7-8,Sir 9,James 1
+Nov 20,Osee 9-10,Sir 10,James 2
+Nov 21,Osee 11-12,Sir 11,James 3
+Nov 22,Osee 13-14,Sir 12,James 4
+Nov 23,Joel 1-2,Sir 13,James 5
+Nov 24,Joel 3-4,Sir 14,1Pet 1
+Nov 25,Amos 1-2,Sir 15,1Pet 2
+Nov 26,Amos 3-4,Sir 16,1Pet 3
+Nov 27,Amos 5-6,Sir 17,1Pet 4
+Nov 28,Amos 7-9,Sir 18,1Pet 5
+Nov 29,Abdias,Sir 19,2Pet 1
+Nov 30,Jonas 1-2,Sir 20,2Pet 2
+Dec 1,Jonas 3-4,Sir 21,2Pet 3
+Dec 2,Mic 1-3,Sir 22,1Jn 1
+Dec 3,Mic 4-5,Sir 23,1Jn 2
+Dec 4,Mic 6-7,Sir 24,1Jn 3
+Dec 5,Nahum,Sir 25,1Jn 4
+Dec 6,Habacuc,Sir 26,1Jn 5
+Dec 7,Sophon,Sir 27,2Jn
+Dec 8,Aggeus,Sir 28,3Jn
+Dec 9,Zac 1-2,Sir 29,Jude
+Dec 10,Zac 3-4,Sir 30,Apoc 1
+Dec 11,Zac 5-6,Sir 31,Apoc 2
+Dec 12,Zac 7-8,Sir 32,Apoc 3
+Dec 13,Zac 9-10,Sir 33,Apoc 4
+Dec 14,Zac 11-12,Sir 34,Apoc 5
+Dec 15,Zac 13-14,Sir 35,Apoc 6
+Dec 16,Malachias,Sir 36,Apoc 7
+Dec 17,1 Mc 1-2,Sir 37,Apoc 8
+Dec 18,1 Mc 3-4,Sir 38,Apoc 9
+Dec 19,1 Mc 5-6,Sir 39,Apoc 10
+Dec 20,1 Mc 7-8,Sir 40,Apoc 11
+Dec 21,1 Mc 9-10,Sir 41,Apoc 12
+Dec 22,1 Mc 11-12,Sir 42,Apoc 13
+Dec 23,1 Mc 13-14,Sir 43,Apoc 14
+Dec 24,1 Mc 15-16,Sir 44,Apoc 15
+Dec 25,2 Mc 1-2,Sir 45,Apoc 16
+Dec 26,2 Mc 3-4,Sir 46,Apoc 17
+Dec 27,2 Mc 5-6,Sir 47,Apoc 18
+Dec 28,2 Mc 7-8,Sir 48,Apoc 19
+Dec 29,2 Mc 9-10,Sir 49,Apoc 20
+Dec 30,2 Mc 11-12,Sir 50,Apoc 21
+Dec 31,2 Mc 13-15,Sir 51,Apoc 22

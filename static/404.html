@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="es">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>404 · Redirigiendo…</title>
-		<script>
-			// GitHub Pages sirve este 404 para rutas desconocidas (p. ej. enlaces
-			// profundos que no existen). Redirigimos a la raíz del proyecto usando
-			// el primer segmento de la ruta, que en Pages es el nombre del repo.
-			(function () {
-				var first = location.pathname.split('/')[1] || '';
-				location.replace('/' + first + '/');
-			})();
-		</script>
-		<noscript>
-			<p>Página no encontrada. <a href="/">Volver al inicio</a>.</p>
-		</noscript>
-	</head>
-	<body></body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 · Redirigiendo…</title>
+    <script>
+      // GitHub Pages sirve este 404 para rutas desconocidas (p. ej. enlaces
+      // profundos que no existen). Redirigimos a la raíz del proyecto usando
+      // el primer segmento de la ruta, que en Pages es el nombre del repo.
+      (function () {
+        var first = location.pathname.split('/')[1] || '';
+        location.replace('/' + first + '/');
+      })();
+    </script>
+    <noscript>
+      <p>Página no encontrada. <a href="/">Volver al inicio</a>.</p>
+    </noscript>
+  </head>
+  <body></body>
 </html>

@@ -2,7 +2,7 @@
 
 Aplicación web **100 % frontend y estática** con [SvelteKit](https://svelte.dev/docs/kit)
 y [Bun](https://bun.sh), con [DaisyUI](https://daisyui.com) + Tailwind CSS 4, lista para
- desplegar en **GitHub Pages**.
+desplegar en **GitHub Pages**.
 
 ## Requisitos
 
@@ -15,20 +15,195 @@ y [Bun](https://bun.sh), con [DaisyUI](https://daisyui.com) + Tailwind CSS 4, li
 bun install
 bun run dev        # servidor de desarrollo
 bun run check      # svelte-check + TypeScript
+bun run lint       # prettier --check + eslint
+bun run format     # prettier --write
 bun run build      # build estático en ./build
 bun run preview    # sirve ./build localmente
 ```
+
+Con devenv el frontend es un servicio (`processes.frontend`) que levanta
+`devenv up`, con el hot-reloading de Vite (HMR) en `http://127.0.0.1:15173`:
+
+```sh
+devenv up       # primer plano (también dentro de `devenv shell`)
+devenv up -d    # en segundo plano
+devenv down     # detenerlo
+```
+
+El puerto usa `ports.http.allocate = 15173` (+10000 sobre el 5173 de Vite, para
+no chocar con otros dev servers) y Vite se invoca directo con Bun
+(`bun ./node_modules/vite/bin/vite.js dev ...`), sin wrapper.
+
+Git hooks (input `git-hooks` de devenv, se instalan solos al entrar al shell):
+`eslint --fix`, `prettier --write`, `end-of-file-fixer`, `mixed-line-endings`,
+`trim-trailing-whitespace` y `check-merge-conflicts`. Los patrones excluyen
+`static/data/`, `data/`, `.pi/` y `.agents/skills/`.
+
+Si Vite 8 falla con `vite:command-lock`, quedó un `vite dev` huérfano de una
+sesión anterior: `pkill -f "vite.js dev"` y reintenta.
 
 ## Estructura
 
 ```
 src/app.css             Tailwind CSS + plugin de DaisyUI (temas light/dark)
 src/routes/+layout.ts   prerender = true para todo el sitio
-src/routes/+page.svelte página de ejemplo
+src/routes/+page.svelte lector del día (plan, lecturas, notas, progreso)
+src/lib/types.ts        tipos de los JSON de datos
+src/lib/data.ts         fetch con caché de canon/index/plan/libros
+src/lib/format.ts       día del año, fecha legible, formato de cita
+src/lib/reading.ts      expande rangos del plan a versículos
+src/lib/state.svelte.ts estado persistido (idioma, traducción, leídos, scroll)
+src/lib/components/     VerseRow, ReadingSection, DayPicker
 static/                 archivos copiados tal cual a build/ (favicon, robots, .nojekyll)
+static/data/            JSON generados (ver «Datos»), versionados para el deploy
+data/epubs/<lang>/*.epub biblias EPUB por idioma (ignorado por git, ~400 MB)
+data/reading-plan.csv   plan de lectura de 365 días (Date,OT,Psalms_Wisdom,NT)
+data/manifest.json      metadatos y sha256 de los EPUB descargados
+scripts/build-data.py   EPUB + CSV -> static/data/*.json
+scripts/verify-data.py  valida la salida y reporta tamaños
 vite.config.ts          adapter-static, prerender y base path para GitHub Pages
 .github/workflows/deploy.yml  CI: build + deploy a GitHub Pages
 ```
+
+## Datos
+
+Los EPUB proceden de <https://scriptura.fsspx.org> (sección _Downloads_ de cada idioma):
+
+| Idioma | Ediciones                                                 |
+| ------ | --------------------------------------------------------- |
+| `de`   | Allioli                                                   |
+| `en`   | Challoner (Douay-Rheims), Haydock                         |
+| `es`   | Scío, Straubinger, Torres Amat                            |
+| `fr`   | Crampon, Fillion, Grande Bible de Tours, Glaire-Vigouroux |
+| `it`   | Martini                                                   |
+| `la`   | Vulgata Clementina                                        |
+| `pl`   | Wujek-Kozłowski                                           |
+| `pt`   | Figueiredo-Farinha                                        |
+
+El plan de lectura es el CSV de
+<https://gist.github.com/elzorrorebelde/b047ef24dbc6ec2dea79adbf5d537ed0>
+(guardado en `data/reading-plan.csv`).
+
+### JSON de lectura
+
+```sh
+bun run data:build    # python3 scripts/build-data.py  (~35 s)
+bun run data:verify   # python3 scripts/verify-data.py (~15 s)
+```
+
+Las **imágenes se descartan por completo**: no se extraen ni se referencian.
+Salida en `static/data/`:
+
+```text
+canon.json                     73 libros (orden, capítulos, alias del CSV, nombres largos y cortos por idioma)
+index.json                     idiomas -> ediciones con sus recuentos
+plan.json                      365 días (n = 1…365) -> rangos normalizados + raw + warnings
+<lang>/<edition>/meta.json     título, autor, sha256, libros, diffs de numeración
+<lang>/<edition>/<book>.json   texto + notas del libro entero (73 archivos por edición)
+```
+
+Formato de un libro (minificado):
+
+```json
+{
+  "book": "gn",
+  "lang": "pl",
+  "edition": "kozlowski",
+  "name": "Księga Rodzaju",
+  "intro": "<p>…</p>",
+  "chapters": [
+    {
+      "ch": 1,
+      "title": "Rodzaju 1",
+      "arg": "…",
+      "verses": [
+        {
+          "v": 1,
+          "t": "Na początku stworzył Bóg niebo y ziemię.",
+          "h": ["BIBLIA"],
+          "notes": [{ "src": "Wykład X. J. Wujka", "html": "<p>…</p>" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `t` = texto del versículo en el idioma de la edición. **La columna latina de las
+  ediciones bilingües se descarta** (`span.texte-latin` y `span[lang="la"]` en
+  versículos), igual que los 67 latines sueltos de esas ediciones. Las citas latinas
+  dentro de las notas se conservan (son parte del comentario).
+- `notes[]` se asigna por orden de documento al versículo anterior
+  (`aside.commentaires`), con `src` cuando la nota lleva rótulo de autor
+  (Menochius, Wujek, …). Los enlaces internos se reescriben a `data-ref="book:ch[:v]"`.
+- `h` = encabezados de sección previos al versículo (Straubinger, Allioli…).
+- Sin `figure`/`img`: los grabados de Torres, Tours, Fillion, Farinha y Crampon quedan fuera.
+
+Formato de `plan.json` (cada día lleva su número consecutivo del año en `n`):
+
+```json
+{
+  "version": 2,
+  "days": [
+    {
+      "n": 1,
+      "date": "Jan 1",
+      "raw": { "ot": "Gn 1-2", "psalms_wisdom": "Ps 1", "nt": "Mt 1" },
+      "ot": [{ "book": "gn", "from": { "ch": 1 }, "to": { "ch": 2 } }],
+      "psalms_wisdom": [{ "book": "ps", "from": { "ch": 1 }, "to": { "ch": 1 } }],
+      "nt": [{ "book": "mt", "from": { "ch": 1 }, "to": { "ch": 1 } }]
+    },
+    {
+      "n": 32,
+      "date": "Feb 1",
+      "raw": { "nt": "Mt 21:1-22" },
+      "nt": [{ "book": "mt", "from": { "ch": 21, "v": 1 }, "to": { "ch": 21, "v": 22 } }]
+    }
+  ]
+}
+```
+
+`n` va de 1 (`Jan 1`) a 365 (`Dec 31`) y `verify-data.py` comprueba que sea
+correlativo, cronológico y sin huecos.
+
+Notas de los datos:
+
+- 3 libros extra sólo en `challoner`, `crampon` y `vulgata`: `3esr` (9 cap.),
+  `4esr` (16) y `orman` (1); están en `index.json → extras`, fuera del canon de 73.
+- 82 versículos de `crampon` existen sólo en latín en el EPUB (p.ej. `sap 5:14`):
+  se omiten y quedan listados en `meta.json → latinOnlyVerses`.
+- `Joel 3-4` (Nov 24) no existe en la Vulgata (3 capítulos): `plan.json` lo ajusta a
+  cap. 3 y lo registra en `warnings`.
+- El plan no cubre 10 capítulos: `nah 2-3`, `hab 2-3`, `soph 2-3`, `agg 2`, `mal 2-4`.
+- Tamaño: 172,5 MB de JSON en crudo, 57,2 MB con gzip (~4,1 MB por edición).
+
+## Lector
+
+`bun run dev` sirve la app. Al entrar muestra el día de hoy (o `?d=N`):
+
+- **Tres bloques** (`Antiguo Testamento`, `Salmos y Sabiduría`, `Nuevo Testamento`)
+  separados por el rango de cita (`El libro del Génesis 1-2`, `… san Mateo 5, 1-26`).
+- **Cabecera**: `domingo, 27 de diciembre 2026: II Macabeos 5-6; Eclesiástico 47; Apocalipsis 18.`
+  (fecha + año y las tres citas con los nombres cortos de `canon.json → books[x].short`).
+- **Selector de idioma y traducción** (por idioma, se recuerda en `localStorage`).
+- **Notas al pie**: en móvil (<768px) aparecen dentro del texto como superíndice
+  `leer nota` que despliega la nota; en tablet/escritorio van en el margen derecho,
+  apiladas junto a su versículo y recortadas a ~4 líneas con `ver nota completa`.
+  Sólo se muestran las notas de la traducción activa.
+- **Progreso**: la posición de lectura se guarda por día (ancla de versículo +
+  offset + ratio) y se restaura al volver, al recargar o al cambiar de traducción.
+- **Marcar día como leído** al final (persiste y la rejilla de días lo colorea);
+  botón `Día siguiente →` y selector modal con los 365 días.
+- **Enlaces de notas** (`data-ref`): saltan al versículo si está en la página o
+  cambian al día del plan que contiene la cita.
+
+Persistencia en `localStorage` bajo `bible-a-year:v1`:
+`{ lang, editionByLang, readDays, scroll }`.
+
+En el dashboard (`/`) un menú de cajón (hamburguesa, arriba a la izquierda) permite
+exportar los datos del dispositivo a JSON y combinar un respaldo importado con los
+datos locales (unión de días; las traducciones importadas sólo llenan idiomas que el
+dispositivo no tiene).
 
 ## Despliegue en GitHub Pages
 
@@ -70,3 +245,11 @@ Si usas dominio propio o el repo `<usuario>.github.io`, compila sin `BASE_PATH`.
   inexistente.
 - Las rutas se prerenderan; si añades rutas dinámicas (`[param]`) usa
   `prerender.entries` en `vite.config.ts` o una página de fallback.
+
+## Skills de pi
+
+- `@sveltejs/pi` (`.pi/settings.json` + `.pi/npm/`): skills `svelte-core-bestpractices`
+  y `svelte-code-writer`, más el MCP server de Svelte y sus instrucciones.
+  Instalado con `pi install npm:@sveltejs/pi -l`.
+- `daisyui` (`.agents/skills/daisyui/`, con `skills-lock.json`): guía de la
+  librería DaisyUI 5 usada en la interfaz.

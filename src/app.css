@@ -1,4 +1,571 @@
+/*
+ * Copyright 2026 Jorge Javier Araya Navarro <jorgearaya@pm.me>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/* Fuentes autoalojadas vía @fontsource (sin peticiones a Google) */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
 @import 'tailwindcss';
 @plugin 'daisyui' {
-	themes: light --default, dark --prefersdark;
+  themes:
+    light --default,
+    dark --prefersdark;
+}
+
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+/* Todos los encabezados con Instrument Serif (sólo tiene peso 400) */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------ lectura ---- */
+
+.reading-section {
+  margin-bottom: 3rem;
+}
+
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 0.5rem;
+}
+
+.reading-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.col-text {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.ref-citation {
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.15;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  text-wrap: balance;
+}
+
+.chapter-mark {
+  /* h3, pero con el estilo de rótulo pequeño (no la serif de encabezados) */
+  font-family: var(--font-sans);
+  margin-top: 1.1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+.chapter-arg {
+  font-size: 0.86rem;
+  font-style: italic;
+  line-height: 1.5;
+  opacity: 0.62;
+  margin-bottom: 0.75rem;
+  text-wrap: pretty;
+}
+
+.verse-row {
+  padding-block: 0.12rem;
+}
+
+.verse {
+  font-family: var(--font-sans);
+  font-size: 1.03rem;
+  line-height: 1.75;
+  white-space: pre-line;
+  text-wrap: pretty;
+  hyphens: auto;
+  scroll-margin-top: 96px;
+}
+
+.verse-num {
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  vertical-align: super;
+  line-height: 0;
+  margin-right: 0.3rem;
+  opacity: 0.42;
+  user-select: none;
+}
+
+.verse-text {
+  overflow-wrap: anywhere;
+}
+
+/* marcas de nota dentro del texto: sólo en la vista con notas al margen */
+.verse-mark {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .verse-mark {
+    display: inline;
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 600;
+    line-height: 0;
+    vertical-align: super;
+    margin: 0 0.06rem;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .verse-mark:hover {
+    text-decoration: underline;
+  }
+}
+
+.verse-heading {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-top: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+
+/* ------------------------------------------------------------- notas ---- */
+
+.note-toggle {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  line-height: 1;
+  vertical-align: super;
+  margin-left: 0.28rem;
+  padding: 0 0.1rem;
+  color: var(--color-primary);
+  border-radius: 0.15rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.note-toggle:hover,
+.note-toggle[aria-expanded='true'] {
+  text-decoration: underline solid;
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+}
+
+.note-inline {
+  display: none;
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid color-mix(in oklab, var(--color-primary) 45%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.note-inline.note-open {
+  display: block;
+}
+
+/* Columna de notas: fuera del flujo de los versículos */
+.margin-rail {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.verse-margin {
+  display: none;
+  padding-top: 0.3rem;
+  pointer-events: auto;
+}
+
+.note {
+  font-size: 0.75rem;
+  line-height: 1.42;
+  opacity: 0.82;
+}
+
+.verse-margin .note {
+  border-left: 1px solid var(--color-base-300);
+  padding-left: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+/* notas largas: recortadas con degradado hasta que se piden completas */
+.note-clip {
+  max-height: 5rem;
+  overflow: hidden;
+  /* aire arriba para que el <sup> de la primera línea no lo corte el overflow */
+  padding-top: 0.4rem;
+  margin-top: -0.4rem;
+}
+
+.verse-margin.has-overflow .note-wrap:not(.is-open) .note-clip {
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.note-wrap.is-open .note-clip {
+  max-height: none;
+}
+
+.note-more {
+  display: none;
+  margin-top: 0.1rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-primary);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.note-more:hover {
+  text-decoration: underline solid;
+}
+
+.verse-margin.has-overflow .note-more {
+  display: inline-block;
+}
+
+.note:last-child {
+  margin-bottom: 0;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note p + p {
+  margin-top: 0.35rem;
+}
+
+.note i,
+.note em {
+  font-style: italic;
+}
+
+.note b,
+.note strong {
+  font-weight: 650;
+}
+
+.note sup {
+  font-size: 0.7em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.note-src {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 0.1rem;
+}
+
+.note a[data-ref] {
+  color: var(--color-primary);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.note a[data-ref]:hover {
+  text-decoration: underline solid;
+}
+
+/* ------------------------------------- tablet / escritorio: notas al margen */
+
+@media (min-width: 768px) {
+  .reading-row {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    column-gap: 1.5rem;
+  }
+
+  .note-inline,
+  .note-inline.note-open,
+  .note-toggle {
+    display: none;
+  }
+
+  /* la nota sale del flujo: no estira la fila del versículo */
+  .verse-margin {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: calc(100% - 13rem);
+    width: 13rem;
+    z-index: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .reading-row {
+    grid-template-columns: minmax(0, 38rem) 19rem;
+    column-gap: 2.5rem;
+  }
+
+  .verse-margin {
+    left: calc(100% - 19rem);
+    width: 19rem;
+  }
+}
+
+/* ------------------------------------------------------------- varios ---- */
+
+@keyframes verse-flash {
+  0%,
+  40% {
+    background-color: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.verse-flash {
+  animation: verse-flash 1.6s ease-out;
+  border-radius: 0.2rem;
+}
+
+.note-flash {
+  animation: verse-flash 1.5s ease-out;
+  border-radius: 0.2rem;
+}
+
+.day-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 0.4rem;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.day-cell:hover {
+  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.day-read {
+  background: color-mix(in oklab, var(--color-success) 22%, transparent);
+  border-color: color-mix(in oklab, var(--color-success) 55%, transparent);
+  color: var(--color-success);
+  font-weight: 650;
+}
+
+.day-current {
+  /* anillo interior: no lo recorta el contenedor con scroll ni los vecinos */
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+  font-weight: 700;
+}
+
+/* Aviso flotante para volver tras un salto de referencia cruzada */
+.return-chip {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-base-100) 92%, transparent);
+  border: 1px solid var(--color-base-300);
+  box-shadow: 0 10px 25px -10px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(8px);
+}
+
+/* Selector de traducción: "<idioma> » <biblia (año)>" con menú anidado */
+.edition-picker {
+  position: relative;
+  max-width: 18rem;
+  min-width: 0;
+}
+
+.edition-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 60;
+  min-width: 17rem;
+  max-width: min(24rem, 88vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.3rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
+}
+
+.edition-group-label {
+  padding: 0.35rem 0.5rem 0.15rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+
+.edition-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.35rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.edition-option:hover {
+  background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+}
+
+.edition-option.is-active {
+  background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+  color: var(--color-primary);
+  font-weight: 650;
+}
+
+/* --------------------------------------------------- dashboard: histórico */
+
+.year-scroller {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding: 0.35rem 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  scrollbar-width: thin;
+}
+
+.year-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: none;
+}
+
+.year-label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+/* 1 cuadro por día; 53 columnas (semanas) x 7 filas (días de la semana).
+   El 1 de enero arranca en su día de la semana real: la primera columna se
+   rellena con celdas vacías. */
+.year-cells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.year-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  cursor: pointer;
+}
+
+.year-cell:hover {
+  outline: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.year-done {
+  background: color-mix(in oklab, var(--color-success) 75%, transparent);
+  border-color: color-mix(in oklab, var(--color-success) 60%, transparent);
+}
+
+.year-missed {
+  /* día no leído: el más pálido de todos — vacío, sólo un borde apenas visible */
+  background: transparent;
+  border-color: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+}
+
+.year-today {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.year-pending {
+  /* día futuro: relleno gris tenue (el missed es aún más pálido: vacío) */
+  background: color-mix(in oklab, var(--color-base-content) 7%, transparent);
+  border-color: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+}
+
+/* Confirmación para desmarcar un día */
+.unmark-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.4);
+}
+
+.unmark-dialog {
+  width: min(28rem, 92vw);
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  box-shadow: 0 25px 60px -20px rgb(0 0 0 / 0.45);
+}
+
+.unmark-dialog p {
+  line-height: 1.55;
+  opacity: 0.85;
 }

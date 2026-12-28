@@ -1,0 +1,24 @@
+{
+  "headerFile": "./header.txt",
+  "style": "hash",
+  "includes": ["devenv.nix", "devenv.yaml", "nix/*.nix", "scripts/*.py"],
+  "excludes": [
+    ".devenv/**",
+    ".git/**",
+    ".pi/**",
+    ".agents/**",
+    "node_modules/**",
+    ".svelte-kit/**",
+    "build/**",
+    "static/**",
+    "data/**",
+    "result*"
+  ],
+  "owners": [
+    {
+      "identifier": "Jorge Javier Araya Navarro <jorgearaya@pm.me>",
+      "emails": ["jorge@esavara.cr"],
+      "since": "74f52bf80f7e342252cec5598cccfe6182abf902"
+    }
+  ]
+}
