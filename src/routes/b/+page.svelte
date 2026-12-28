@@ -39,6 +39,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   } from '#lib/reading.ts';
   import { store } from '#lib/state.svelte.ts';
   import type { BookDoc, Canon, Index, Note, Plan } from '#lib/types.ts';
+  import { keepScreenAwake } from '#lib/wakelock.ts';
 
   interface MarginNoteItem {
     anchor: string;
@@ -237,6 +238,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
    */
   /** true cuando el lector ya leyó el estado guardado y el día inicial. */
   let readerReady = $state(false);
+
+  // La pantalla no debe apagarse mientras se lee (sólo si el dispositivo lo permite).
+  $effect(() => keepScreenAwake());
 
   $effect(() => {
     const state: HistoryState = page.state ?? {};
