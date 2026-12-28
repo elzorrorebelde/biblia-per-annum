@@ -17,6 +17,7 @@
 
 import { browser } from '$app/env';
 import { SvelteSet } from 'svelte/reactivity';
+import { clampScaleIndex, DEFAULT_SCALE_INDEX } from './reader-scale';
 import type { Index } from './types';
 
 export interface ScrollPos {
@@ -31,6 +32,8 @@ interface Stored {
   editionByLang?: Record<string, string>;
   readDays?: number[];
   scroll?: Record<number, ScrollPos>;
+  /** Parada del deslizador de tamaño de texto del lector (índice de READER_SCALES). */
+  readerScaleIndex?: number;
 }
 
 const KEY = 'bible-a-year:v1';
@@ -45,14 +48,16 @@ function readStore(): Stored {
 }
 
 /**
- * Estado persistido en localStorage: idioma, traducción por idioma, días leídos
- * y posición de lectura por día. La posición de scroll se guarda sin disparar
- * reactividad (cambia en cada scroll) y se serializa con debounce.
+ * Estado persistido en localStorage: idioma, traducción por idioma, días leídos,
+ * tamaño de texto del lector y posición de lectura por día. La posición de
+ * scroll se guarda sin disparar reactividad (cambia en cada scroll) y se
+ * serializa con debounce.
  */
 class Store {
   lang = $state('es');
   editionByLang = $state<Record<string, string>>({});
   readDays = $state<number[]>([]);
+  readerScaleIndex = $state(DEFAULT_SCALE_INDEX);
   loaded = $state(false);
 
   private scroll: Record<number, ScrollPos> = {};
@@ -64,6 +69,7 @@ class Store {
     if (stored.lang) this.lang = stored.lang;
     if (stored.editionByLang) this.editionByLang = stored.editionByLang;
     if (stored.readDays) this.readDays = stored.readDays.filter((n) => Number.isInteger(n));
+    this.readerScaleIndex = clampScaleIndex(stored.readerScaleIndex);
     this.scroll = stored.scroll ?? {};
     this.loaded = true;
   }
@@ -78,6 +84,7 @@ class Store {
         delete this.editionByLang[lang];
       }
     }
+    this.readerScaleIndex = clampScaleIndex(this.readerScaleIndex);
     this.persist();
   }
 
@@ -100,6 +107,14 @@ class Store {
   setTranslation(lang: string, edition: string): void {
     this.lang = lang;
     this.editionByLang = { ...this.editionByLang, [lang]: edition };
+    this.persist();
+  }
+
+  /** Parada del deslizador de tamaño de texto (índice de READER_SCALES). */
+  setReaderScale(index: number): void {
+    const next = clampScaleIndex(index);
+    if (next === this.readerScaleIndex) return;
+    this.readerScaleIndex = next;
     this.persist();
   }
 
@@ -183,7 +198,8 @@ class Store {
       lang: this.lang,
       editionByLang: this.editionByLang,
       readDays: this.readDays,
-      scroll: this.scroll
+      scroll: this.scroll,
+      readerScaleIndex: this.readerScaleIndex
     };
     try {
       localStorage.setItem(KEY, JSON.stringify(payload));

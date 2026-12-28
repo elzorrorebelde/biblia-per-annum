@@ -26,6 +26,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import EditionPicker from '#lib/components/EditionPicker.svelte';
   import MarginNote from '#lib/components/MarginNote.svelte';
   import ReadingSection from '#lib/components/ReadingSection.svelte';
+  import ReaderScale from '#lib/components/ReaderScale.svelte';
   import SiteFooter from '#lib/components/SiteFooter.svelte';
   import SocialMeta from '#lib/components/SocialMeta.svelte';
   import { loadBook, loadCanon, loadIndex, loadPlan } from '#lib/data.ts';
@@ -38,6 +39,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     type Reading
   } from '#lib/reading.ts';
   import { store } from '#lib/state.svelte.ts';
+  import { readerScaleFactor } from '#lib/reader-scale.ts';
   import type { BookDoc, Canon, Index, Note, Plan } from '#lib/types.ts';
   import { keepScreenAwake } from '#lib/wakelock.ts';
 
@@ -484,23 +486,92 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     });
   }
 
-  /** Último versículo cuyo borde superior ya pasó el encabezado a ese scroll. */
-  function currentAnchorEl(scroll: number): HTMLElement | undefined {
-    if (!verseEls.length) return undefined;
+  /**
+   * Último versículo cuyo borde superior ya pasó el encabezado a ese scroll, o
+   * `null` si todavía no ha empezado ninguno (estamos en la cabecera de la
+   * lectura: título, cita, argumento del capítulo…).
+   *
+   * El límite es la altura real del encabezado fijo (no una constante): si se
+   * usa un valor fijo, un versículo que queda tapado a medias por la barra no
+   * cuenta como «ya empezado» y el lector pierde su ancla al cambiar el texto
+   * de tamaño.
+   */
+  function anchorElAtTop(scroll: number): HTMLElement | null {
+    if (!verseEls.length) return null;
     let lo = 0;
     let hi = verseEls.length - 1;
     let best: HTMLElement | null = null;
+    const limit = scroll + headerBottom();
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
       const docTop = verseEls[mid].getBoundingClientRect().top + window.scrollY;
-      if (docTop <= scroll + HEADER_OFFSET) {
+      if (docTop <= limit) {
         best = verseEls[mid];
         lo = mid + 1;
       } else {
         hi = mid - 1;
       }
     }
-    return best ?? verseEls[0];
+    return best;
+  }
+
+  /** Último versículo cuyo borde superior ya pasó el encabezado a ese scroll. */
+  function currentAnchorEl(scroll: number): HTMLElement | undefined {
+    return anchorElAtTop(scroll) ?? verseEls[0];
+  }
+
+  /** Busca un versículo por su `data-verse` («libro-capítulo-versículo»). */
+  function verseByAnchor(anchor: string | undefined): HTMLElement | null {
+    if (!anchor) return null;
+    return (
+      verseEls.find((node) => node.dataset.verse === anchor) ??
+      document.querySelector<HTMLElement>(`[data-verse="${anchor}"]`)
+    );
+  }
+
+  /** Altura real del encabezado fijo (varía según el ancho de la ventana). */
+  function headerBottom(): number {
+    const header = document.querySelector<HTMLElement>('header');
+    return header ? Math.round(header.getBoundingClientRect().bottom) : HEADER_OFFSET;
+  }
+
+  /** Parada del deslizador en vista previa (null = usar la persistida). */
+  let scalePreview = $state<number | null>(null);
+  const scaleStep = $derived(scalePreview ?? store.readerScaleIndex);
+  const scaleFactor = $derived(readerScaleFactor(scaleStep));
+
+  /**
+   * Cambia el tamaño de texto manteniendo la lectura en su sitio.
+   *
+   * - Si ya hay un versículo empezado (el que encabeza la zona visible, aunque
+   *   el encabezado lo tape a medias) se recoloca para que empiece justo bajo
+   *   el encabezado.
+   * - Si todavía no ha empezado ninguno (estamos en la cabecera de la lectura o
+   *   en el resumen previo al primer versículo) se conserva la posición en
+   *   pantalla de ese primer versículo: el texto que crece por encima no debe
+   *   empujarlo fuera de la vista ni dejar sólo el resumen en pantalla.
+   */
+  function setReaderScale(next: number, commit: boolean): void {
+    const passed = anchorElAtTop(window.scrollY);
+    const anchorEl = passed ?? verseEls[0] ?? null;
+    const anchor = anchorEl?.dataset.verse;
+    const keepOffset =
+      passed || !anchorEl ? null : Math.round(anchorEl.getBoundingClientRect().top);
+    if (commit) {
+      scalePreview = null;
+      store.setReaderScale(next);
+    } else {
+      scalePreview = next;
+    }
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('notes:layout'));
+      const el = verseByAnchor(anchor);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const target = keepOffset !== null ? top - keepOffset : top - headerBottom();
+      skipSaveUntil = performance.now() + 150;
+      window.scrollTo({ top: Math.max(0, Math.round(target)) });
+    });
   }
 
   function onScroll(): void {
@@ -709,7 +780,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <SocialMeta title={m.app_title()} description={m.app_subtitle()} />
 
-<div class="min-h-dvh bg-base-100 text-base-content">
+<div class="min-h-dvh bg-base-100 text-base-content" style={`--reader-scale:${scaleFactor}`}>
   <header
     class="sticky top-0 z-30 border-b border-base-300 bg-base-100/95 px-2 py-1.5 backdrop-blur sm:px-4"
   >
@@ -895,6 +966,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   </main>
 
   <SiteFooter />
+
+  {#if plan && index && canon && !metaError && !loadError && day !== PLAN_FINISHED && !returnTarget}
+    <ReaderScale
+      step={scaleStep}
+      onPreview={(next: number) => setReaderScale(next, false)}
+      onCommit={(next: number) => setReaderScale(next, true)}
+    />
+  {/if}
 
   {#if returnTarget}
     <div class="return-chip">
