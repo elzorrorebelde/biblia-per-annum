@@ -265,6 +265,16 @@ Para añadir cadenas: crea la clave en `messages/es.json` y en el resto de local
 variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ ... })` desde
 `#lib/paraglide/messages`.
 
+## Créditos y licencias
+
+- **Código**: GNU Affero General Public License v3.0 (ver `COPYING`).
+- **Favicon**: `src/lib/assets/favicon.svg` — «Open book» de Twemoji, © Twitter, Inc. y otros
+  colaboradores, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El SVG
+  original de Twemoji lleva sus propios metadatos C2PA; se le añadió un comentario con esta
+  atribución al colocarlo como favicon de la aplicación.
+- **Textos bíblicos**: ediciones EPUB de <https://scriptura.fsspx.org> (Fraternidad Sacerdotal
+  San Pío X); plan de lectura del Dr. Taylor Marshall. Sin afiliación con ninguno de los dos.
+
 ## Despliegue en GitHub Pages
 
 El workflow `.github/workflows/deploy.yml` construye y publica el sitio en cada

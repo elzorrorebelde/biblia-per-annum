@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Dieses Projekt hat keine Verbindung zu Dr. Taylor Marshall oder zur Priesterbruderschaft St. Pius X.",
   "about_plan": "Der Lesplan wurde von Dr. Taylor Marshall entwickelt; die Bibelquellen (EPUB-Ausgaben in acht Sprachen) stammen aus dem Projekt",
   "about_plan_after": " der Priesterbruderschaft St. Pius X.",

@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Hoc opus cum D. Taylor Marshall neque cum Fraternitate Sacerdotali Sancti Pii X coniunctum est.",
   "about_plan": "Conspectum lectionum confecit D. Taylor Marshall; fons Bibliarum (editiones EPUB octo linguis) est opus",
   "about_plan_after": " Fraternitatis Sacerdotalis Sancti Pii X.",

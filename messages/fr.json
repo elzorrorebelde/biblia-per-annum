@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Ce projet n’est pas affilié au Dr Taylor Marshall ni à la Fraternité sacerdotale Saint-Pie-X.",
   "about_plan": "Le plan de lecture a été élaboré par le Dr Taylor Marshall et la source des Bibles (éditions EPUB en huit langues) provient du projet",
   "about_plan_after": ", de la Fraternité sacerdotale Saint-Pie-X.",

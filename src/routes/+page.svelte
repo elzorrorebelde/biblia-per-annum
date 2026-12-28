@@ -184,6 +184,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             </a>, de la Fraternidad Sacerdotal San Pío X.
           </p>
           <p class="mt-3 text-sm opacity-60">{m.about_no_affiliation()}</p>
+          <p class="mt-2 text-xs opacity-60">
+            {m.about_favicon_credit()}
+            <a
+              class="link"
+              href="https://creativecommons.org/licenses/by/4.0/"
+              rel="noopener noreferrer license"
+              target="_blank"
+            >
+              https://creativecommons.org/licenses/by/4.0/
+            </a>.
+          </p>
         </div>
       </section>
     </main>
