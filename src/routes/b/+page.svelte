@@ -26,6 +26,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import EditionPicker from '#lib/components/EditionPicker.svelte';
   import MarginNote from '#lib/components/MarginNote.svelte';
   import ReadingSection from '#lib/components/ReadingSection.svelte';
+  import SocialMeta from '#lib/components/SocialMeta.svelte';
   import { loadBook, loadCanon, loadIndex, loadPlan } from '#lib/data.ts';
   import { citation, dateLabelForDay, dayOfYear } from '#lib/format.ts';
   import {
@@ -675,6 +676,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   >
   <meta name="description" content={m.app_subtitle()} />
 </svelte:head>
+
+<SocialMeta title={m.app_title()} description={m.app_subtitle()} />
 
 <div class="min-h-dvh bg-base-100 text-base-content">
   <header

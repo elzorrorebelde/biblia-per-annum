@@ -265,6 +265,22 @@ Para añadir cadenas: crea la clave en `messages/es.json` y en el resto de local
 variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ ... })` desde
 `#lib/paraglide/messages`.
 
+## Tarjetas para redes (Twitter / Open Graph)
+
+- Imagen: `static/twitter-card.jpg` (1200×630, `summary_large_image`), recorte del detalle del
+  ángel y san Mateo de _La inspiración de San Mateo_ de Caravaggio.
+- `src/lib/components/SocialMeta.svelte` emite en cada página (`/es`, `/es/b`, `/en`, …):
+  `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`,
+  `twitter:image:alt`, `og:title`, `og:description`, `og:url`, `og:image` (+ ancho/alto/alt),
+  `og:site_name`, `og:locale` y `og:locale:alternate` para el resto de idiomas, y
+  `<link rel="canonical">`. Los textos salen de `messages/*.json`, así que **cada idioma tiene
+  su tarjeta en su idioma** (título, descripción y texto alternativo de la imagen).
+- URLs absolutas (`src/lib/site.ts`): `VITE_SITE_ORIGIN` (por defecto
+  `https://elzorrorebelde.github.io`) y `VITE_SITE_BASE` (`''` o `/<repo>`); el workflow de
+  despliegue los exporta en el build.
+- `src/hooks.ts` (`reroute`) contempla `BASE_PATH`: separa la base antes de `deLocalizeUrl` y la
+  vuelve a añadir, que es lo que espera SvelteKit al prerenderizar.
+
 ## Créditos y licencias
 
 - **Código**: GNU Affero General Public License v3.0 (ver `COPYING`).
@@ -274,6 +290,9 @@ variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ .
   atribución al colocarlo como favicon de la aplicación.
 - **Textos bíblicos**: ediciones EPUB de <https://scriptura.fsspx.org> (Fraternidad Sacerdotal
   San Pío X); plan de lectura del Dr. Taylor Marshall. Sin afiliación con ninguno de los dos.
+- **Imagen de las tarjetas sociales** (`static/twitter-card.jpg`): recorte de _La inspiración de
+  San Mateo_ de Caravaggio (h. 1602, dominio público), a partir del archivo de
+  [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Caravaggio_-_La_inspiraci%C3%B3n_de_San_Mateo_(San_Luigi_dei_Francesi,_Roma).jpg>).
 
 ## Despliegue en GitHub Pages
 

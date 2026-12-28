@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import { appHref } from '#lib/urls.ts';
   import DataModal from '#lib/components/DataModal.svelte';
   import LocalePicker from '#lib/components/LocalePicker.svelte';
+  import SocialMeta from '#lib/components/SocialMeta.svelte';
   import YearGrid from '#lib/components/YearGrid.svelte';
   import { createBackup } from '#lib/backup.ts';
   import { m } from '#lib/paraglide/messages';
@@ -94,6 +95,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   <title>{m.app_title()}</title>
   <meta name="description" content={m.app_subtitle()} />
 </svelte:head>
+
+<SocialMeta title={m.app_title()} description={m.app_subtitle()} />
 
 <div class="drawer min-h-dvh">
   <input id="data-drawer" type="checkbox" class="drawer-toggle" bind:checked={drawerOpen} />
