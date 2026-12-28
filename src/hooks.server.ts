@@ -15,9 +15,38 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { building } from '$app/env';
+import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { paraglideMiddleware } from '#lib/paraglide/server';
-import { getTextDirection } from '#lib/paraglide/runtime';
+import {
+  baseLocale,
+  cookieName,
+  getTextDirection,
+  locales,
+  type Locale
+} from '#lib/paraglide/runtime';
+
+/** Devuelve el locale soportado más cercano a una etiqueta (`es-MX` → `es`). */
+function asLocale(value: string | null | undefined): Locale | null {
+  if (!value) return null;
+  const short = value.toLowerCase().split(/[-_]/)[0];
+  return (locales as readonly string[]).includes(short) ? (short as Locale) : null;
+}
+
+/**
+ * Locale para la redirección desde `/` y `/b`: cookie de paraglide (elección
+ * previa del usuario) → `Accept-Language` → locale base (`en`).
+ */
+function preferredLocale(acceptLanguage: string | null, cookie: string | undefined): Locale {
+  const fromCookie = asLocale(cookie);
+  if (fromCookie) return fromCookie;
+  for (const part of (acceptLanguage ?? '').split(',')) {
+    const locale = asLocale(part.split(';')[0]?.trim());
+    if (locale) return locale;
+  }
+  return baseLocale;
+}
 
 const paraglideHandle: Handle = async ({ event, resolve }) =>
   paraglideMiddleware(event.request, ({ request: localizedRequest, locale }) =>
@@ -32,4 +61,25 @@ const paraglideHandle: Handle = async ({ event, resolve }) =>
     )
   );
 
-export const handle = paraglideHandle;
+/**
+ * `/` y `/b` sin prefijo de idioma redirigen al idioma del usuario (o a `/en`).
+ * Se usa 302 (temporal): la elección depende de cookie/Accept-Language, así que
+ * el navegador no debe cachear la redirección. En build (prerender) el stub
+ * estático de `scripts/build-redirects.ts` afina el idioma en el navegador.
+ */
+export const handle: Handle = async (input) => {
+  const pathname = input.event.url.pathname;
+  if (pathname === '/' || pathname === '/b') {
+    const locale = building
+      ? baseLocale
+      : preferredLocale(
+          input.event.request.headers.get('accept-language'),
+          input.event.cookies.get(cookieName)
+        );
+    // `url.search` no se puede leer durante el prerender (entradas sin query).
+    const search = building ? '' : input.event.url.search;
+    /* eslint-disable-next-line @typescript-eslint/only-throw-error -- API de SvelteKit */
+    throw redirect(302, `/${locale}${pathname === '/' ? '' : pathname}${search}`);
+  }
+  return paraglideHandle(input);
+};

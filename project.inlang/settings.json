@@ -1,10 +1,10 @@
 {
   "$schema": "https://inlang.com/schema/project-settings",
-  "baseLocale": "es",
+  "baseLocale": "en",
   "locales": [
     "en",
-    "de",
     "es",
+    "de",
     "fr",
     "it",
     "la",

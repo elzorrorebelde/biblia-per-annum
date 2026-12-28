@@ -210,76 +210,64 @@ dispositivo no tiene).
 
 ## Internacionalización
 
-La interfaz usa [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) (inlang),
-cuyos mensajes viven en `messages/<locale>.json` (formato de mensajes de inlang; el proyecto
-inlang está en `project.inlang/`).
+La interfaz usa [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) (inlang):
+proyecto en `project.inlang/` y mensajes en `messages/<locale>.json`.
 
-- Idiomas: `es` (base), `en`, `de`, `fr`, `it`, `la`, `pl`, `pt` — los mismos de las Biblias.
-- Estrategia: `url`, `cookie`, `baseLocale` (configurada en `vite.config.ts` y en
-  `bun run i18n:compile`). La URL manda y **todas** las rutas llevan prefijo de idioma, también
-  el locale base: `/es`, `/es/b`, `/en`, `/en/b`, `/fr/`… (`src/lib/urls.ts` → `appHref`). `/`
-  y `/b` sin prefijo redirigen con 308 a `/es` y `/es/b` (`src/routes/+layout.ts`); en el build
-  estático quedan como páginas de redirección. `src/hooks.server.ts` detecta el idioma y
-  `src/hooks.ts` (`reroute`) quita el prefijo para enrutar. `src/app.html` usa
-  `%paraglide.lang%` / `%paraglide.dir%`.
+- Idiomas: `en` (**base/por defecto**), `es`, `de`, `fr`, `it`, `la`, `pl`, `pt` — los mismos de
+  las Biblias. Si la locale del usuario no está soportada o no se conoce, se usa **inglés**.
+- Estrategia: `url`, `cookie`, `baseLocale` (`vite.config.ts` y `bun run i18n:compile`). La URL
+  manda y **todas** las rutas llevan prefijo de idioma, también el locale base (`/en`, `/en/b`,
+  `/es`, `/es/b`, `/fr/`…; `src/lib/urls.ts` → `appHref`).
+- `/` y `/b` sin prefijo redirigen con **302** (temporal, no cacheable) al idioma del usuario:
+  cookie `PARAGLIDE_LOCALE` (elección manual previa, la fija `setLocale` con `path=/`) →
+  `Accept-Language` → `en` (`src/hooks.server.ts`). En el build estático esas rutas son stubs que
+  hacen lo mismo en el navegador: cookie `PARAGLIDE_LOCALE` → `navigator.languages` → `/en`
+  (ver «Tarjetas para redes»). `setLocale` guarda la cookie al cambiar de idioma desde el cajón o
+  al elegir una Biblia de otro idioma en el lector.
+- `src/hooks.ts` (`reroute`) quita el prefijo para enrutar (y contempla `BASE_PATH`);
+  `src/app.html` usa `%paraglide.lang%` / `%paraglide.dir%`.
 - El generado (`src/lib/paraglide/`) y la caché de inlang no se versionan: se compilan al
-  arrancar `vite dev`/`vite build` y con `bun run i18n:compile` (que también corre antes de
-  `bun run check`).
-- `bun run check:i18n` valida el proyecto inlang.
-- El prerender incluye todas las rutas localizadas (`/es`, `/es/b`, `/en`, `/en/b`, …) y las
-  páginas de redirección de `/` y `/b`.
-- Nota de desarrollo: `bun run check`/`build` recompilan `src/lib/paraglide`; si el servidor de
-  Vite está corriendo, reinícialo después (`devenv down && devenv up -d`) para que recargue los
-  módulos virtuales de paraglide.
+  arrancar `vite dev`/`vite build` y con `bun run i18n:compile` (que corre antes de
+  `bun run check`). Si recompilas con el servidor de Vite corriendo, reinícialo después.
 - **Selector de traducción** (`EditionPicker` en la cabecera del lector), agrupado por idioma:
-  elegir una Biblia de otro idioma cambia también la **locale de la interfaz** (fija la cookie
-  con `setLocale`, guarda la traducción en `editionByLang[lang]` y navega con carga completa a
-  la URL localizada equivalente conservando ruta y query: `/es/b?d=360` → `/fr/b?d=360`).
-- **Selector de idioma de la interfaz** (`LocalePicker`, `src/lib/components/`): en el **cajón
-  del dashboard** (`/<idioma>/`), encima de «Tus datos». Cambia la locale (misma mecánica de
-  cookie + navegación) y, con ella, la Biblia mostrada pasa a la traducción guardada para ese
-  idioma o a la primera disponible. El locale inicial es el de la URL con la que se llegó.
+  elegir una Biblia de otro idioma cambia también la **locale de la interfaz** (cookie con
+  `setLocale`, guarda la traducción en `editionByLang[lang]` y navega a la URL localizada
+  equivalente conservando ruta y query: `/es/b?d=360` → `/fr/b?d=360`).
+- **Selector de idioma de la interfaz** (`LocalePicker`): en el **cajón del dashboard**
+  (`/<idioma>/`), encima de «Tus datos».
 - La **Biblia mostrada sigue al idioma de la interfaz**: se usa la traducción elegida para ese
   idioma (`editionByLang`) o, si aún no se ha elegido, la primera disponible de `index.json`
-  (es → Scío, en → Challoner, fr → Crampon, de → Allioli, it → Martini, la → Vulgata,
-  pl → Kozłowski, pt → Farinha).
-- El prerender incluye todas las rutas localizadas (`/es`, `/es/b`, `/en`, `/en/b`, …) y las
-  páginas de redirección de `/` y `/b`.
-- Nota de desarrollo: `bun run check`/`build` recompilan `src/lib/paraglide`; si el servidor de
-  Vite está corriendo, reinícialo después (`devenv down && devenv up -d`) para que recargue los
-  módulos virtuales de paraglide.
-- **Un único selector: el de traducción de la Biblia** (`EditionPicker` en la cabecera del
-  lector), agrupado por idioma. Elegir una Biblia de otro idioma cambia también la **locale de
-  la interfaz**: se fija la cookie (`setLocale`), se guarda la traducción en
-  `editionByLang[lang]` y se navega a la URL localizada equivalente conservando ruta y query
-  (`/es/b?d=360` → `/fr/b?d=360`). El locale inicial es el de la URL con la que se llegó
-  (`/es`, `/en`, …); no hay otro desplegable de idioma.
-- La **Biblia mostrada sigue al idioma de la interfaz**: se usa la traducción elegida para ese
-  idioma (`editionByLang`) o, si aún no se ha elegido, la primera disponible de `index.json`
-  (es → Scío, en → Challoner, fr → Crampon, de → Allioli, it → Martini, la → Vulgata,
+  (en → Challoner, es → Scío, fr → Crampon, de → Allioli, it → Martini, la → Vulgata,
   pl → Kozłowski, pt → Farinha).
 - Las fechas usan `Intl` con el locale activo; los nombres de los libros y los rangos de cita
   («capítulos 5 y 6») siguen el idioma de la edición bíblica elegida, no el de la interfaz.
 
-Para añadir cadenas: crea la clave en `messages/es.json` y en el resto de locales (mismas
+Para añadir cadenas: crea la clave en `messages/en.json` (base) y en el resto de locales (mismas
 variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ ... })` desde
 `#lib/paraglide/messages`.
 
 ## Tarjetas para redes (Twitter / Open Graph)
 
-- Imagen: `static/twitter-card.jpg` (1200×630, `summary_large_image`), recorte del detalle del
-  ángel y san Mateo de _La inspiración de San Mateo_ de Caravaggio.
+- Imágenes: `static/cards/<locale>.jpg` (1200×630, ~90 KB, `summary_large_image`), una por
+  idioma, generadas con `bun run cards:build` (`scripts/build-cards.py`, requiere ImageMagick):
+  fondo negro sólido, título (`app_title`) y subtítulo (`card_subtitle`) en Instrument Serif con
+  una línea de acento y el dominio, y a la derecha el detalle del ángel y san Mateo de
+  _La inspiración de San Mateo_ de Caravaggio (`data/caravaggio.jpg`) fundido en el fondo; el
+  corte por la derecha (x=1008 del original) termina justo en la tela del ángel. Fuentes en
+  `scripts/fonts/` (Instrument Serif e IBM Plex Sans, SIL OFL).
 - `src/lib/components/SocialMeta.svelte` emite en cada página (`/es`, `/es/b`, `/en`, …):
-  `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`,
-  `twitter:image:alt`, `og:title`, `og:description`, `og:url`, `og:image` (+ ancho/alto/alt),
-  `og:site_name`, `og:locale` y `og:locale:alternate` para el resto de idiomas, y
-  `<link rel="canonical">`. Los textos salen de `messages/*.json`, así que **cada idioma tiene
-  su tarjeta en su idioma** (título, descripción y texto alternativo de la imagen).
+  `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`,
+  `og:title`, `og:description`, `og:url`, `og:image` (+ ancho/alto/alt), `og:site_name`,
+  `og:locale`, `og:locale:alternate` y `<link rel="canonical">`, con los textos del idioma de la
+  página.
+- `/` y `/b` son stubs de redirección (`build/index.html`, `build/b.html`): SvelteKit los
+  prerenderiza sin metaetiquetas, así que `scripts/build-redirects.ts` (final de `bun run build`)
+  los reescribe con la **tarjeta social en inglés** (`cards/en.jpg`, título y descripción en
+  inglés, canonical `/en` y `/en/b`), redirección por JS al idioma del navegador (o `/en`) +
+  `<meta http-equiv="refresh">` como respaldo. Así `/` muestra tarjeta en lugar de nada.
 - URLs absolutas (`src/lib/site.ts`): `VITE_SITE_ORIGIN` (por defecto
-  `https://elzorrorebelde.github.io`) y `VITE_SITE_BASE` (`''` o `/<repo>`); el workflow de
-  despliegue los exporta en el build.
-- `src/hooks.ts` (`reroute`) contempla `BASE_PATH`: separa la base antes de `deLocalizeUrl` y la
-  vuelve a añadir, que es lo que espera SvelteKit al prerenderizar.
+  `https://biblia-per-annum.jorgearaya.dev`) y `VITE_SITE_BASE` (`''` o `/<repo>`); el workflow
+  de despliegue los exporta en el build.
 
 ## Créditos y licencias
 
@@ -319,7 +307,7 @@ eslint) → `bun run build`; después sube `build/` como artefacto de Pages y el
   `static/CNAME`; `vite.config.ts` aplica `BASE_PATH` a `paths.base` y el `reroute`
   de `src/hooks.ts` ya contempla la base.
 - `static/.nojekyll` evita que Jekyll ignore archivos que empiezan por `_`.
-- `static/404.html` devuelve al inicio (`/`, que redirige a `/es`).
+- `static/404.html` devuelve al inicio (`/`, que redirige al idioma del navegador o a `/en`).
 - Las rutas se prerenderan (`/`, `/b` como redirecciones y `/es`, `/es/b`, `/en`, …, `/pt/b`);
   si añades rutas dinámicas (`[param]`) usa `prerender.entries` en `vite.config.ts`.
 

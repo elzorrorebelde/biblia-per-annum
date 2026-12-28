@@ -15,25 +15,32 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { deLocalizeUrl, localizeHref, setLocale, type Locale } from '#lib/paraglide/runtime';
+import {
+  baseLocale,
+  deLocalizeUrl,
+  localizeHref,
+  setLocale,
+  type Locale
+} from '#lib/paraglide/runtime';
 
 /**
  * URL localizada de una ruta de la app. A diferencia de `localizeHref`, el
- * locale base (`es`) también lleva prefijo (`/es/...`): todas las URLs van
- * siempre con su idioma y `/` redirige a `/es`.
+ * locale base (`en`) también lleva prefijo (`/en/...`): todas las URLs van
+ * siempre con su idioma.
  */
 export function appHref(path: string, locale: Locale): string {
   const href = localizeHref(path, { locale });
-  if (locale !== 'es') return href;
+  if (locale !== baseLocale) return href;
+  const prefix = `/${baseLocale}`;
   if (
-    href === '/es' ||
-    href.startsWith('/es/') ||
-    href.startsWith('/es?') ||
-    href.startsWith('/es#')
+    href === prefix ||
+    href.startsWith(`${prefix}/`) ||
+    href.startsWith(`${prefix}?`) ||
+    href.startsWith(`${prefix}#`)
   ) {
     return href;
   }
-  return href === '/' ? '/es' : `/es${href}`;
+  return href === '/' ? prefix : `${prefix}${href}`;
 }
 
 /**

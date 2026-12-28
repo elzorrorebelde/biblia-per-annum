@@ -15,26 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { building } from '$app/env';
-import { redirect } from '@sveltejs/kit';
-import type { LayoutLoad } from './$types';
-
 // La app es 100 % estática: todas las rutas se prerenderan en build.
 export const prerender = true;
 export const trailingSlash = 'never';
-
-/**
- * Canonicalización: toda URL lleva su prefijo de idioma. La raíz y el lector
- * sin prefijo (`/`, `/b`) redirigen a su versión en el locale base `/es`.
- */
-export const load: LayoutLoad = ({ url }) => {
-  if (url.pathname === '/' || url.pathname === '/b') {
-    // En prerender no se puede leer `url.search`; las entradas de build no
-    // llevan query de todas formas.
-    const search = building ? '' : url.search;
-    // SvelteKit usa `throw redirect(...)` para redirigir desde un load.
-    /* eslint-disable-next-line @typescript-eslint/only-throw-error -- API de SvelteKit */
-    throw redirect(308, `/es${url.pathname === '/' ? '' : url.pathname}${search}`);
-  }
-  return {};
-};
