@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <script lang="ts">
   import { editionLabel, truncateMiddle } from '#lib/format.ts';
+  import { m } from '#lib/paraglide/messages';
   import type { Index } from '#lib/types.ts';
 
   let {
@@ -78,7 +79,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     class="btn w-full justify-between gap-2 btn-xs"
     aria-haspopup="listbox"
     aria-expanded={open}
-    title="Traducción"
+    title={m.picker_translation_title()}
     onclick={() => (open = !open)}
   >
     <span class="truncate">{currentLabel}</span>
@@ -86,7 +87,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   </button>
 
   {#if open}
-    <div class="edition-menu" role="listbox" aria-label="Traducción">
+    <div class="edition-menu" role="listbox" aria-label={m.picker_lang_aria()}>
       {#each Object.entries(index?.languages ?? {}) as [code, langInfo] (code)}
         <div role="group" aria-label={langInfo.name}>
           <p class="edition-group-label">{langInfo.name}</p>

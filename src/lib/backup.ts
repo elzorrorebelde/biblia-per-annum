@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getLocale } from '#lib/paraglide/runtime';
+
 /** Forma del archivo JSON que se exporta e importa entre dispositivos. */
 export interface BackupFile {
   app: 'bible-a-year';
@@ -47,7 +49,11 @@ export function createBackup(
   return backup;
 }
 
-/** Valida el texto de un respaldo importado; acumula los problemas encontrados. */
+/**
+ * Valida el texto de un respaldo importado; acumula los problemas encontrados.
+ * Los mensajes son claves en español: `DataModal` los traduce con los mensajes
+ * de paraglide por patrón (el formato del respaldo no cambia por idioma).
+ */
 export function validateBackup(raw: string): ValidateResult {
   let parsed: unknown;
   try {
@@ -120,7 +126,7 @@ export function describeBackup(data: BackupFile): string {
   ];
   if (data.readDays.length > 0) {
     const fmt = (day: number): string =>
-      new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' }).format(
+      new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'long' }).format(
         new Date(2025, 0, day)
       );
     parts.push(`del ${fmt(data.readDays[0])} al ${fmt(data.readDays[data.readDays.length - 1])}`);

@@ -29,7 +29,8 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
   {
-    ignores: ['static/**', 'data/**', '.agents/**', '.pi/**']
+    // src/lib/paraglide es generado por el compilador de paraglide: no se lintea
+    ignores: ['static/**', 'data/**', '.agents/**', '.pi/**', 'src/lib/paraglide/**']
   },
   js.configs.recommended,
   ts.configs.recommendedTypeChecked,

@@ -16,6 +16,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages';
   import type { Verse, VerseMark } from '#lib/types.ts';
 
   let { verse, book, ch }: { verse: Verse; book: string; ch: number } = $props();
@@ -71,7 +72,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         {#each pieces as piece, i (i)}{#if piece.mark}<button
               type="button"
               class="verse-mark"
-              aria-label={`Nota ${piece.mark.n} del versículo ${verse.v}`}
+              aria-label={m.reader_note_aria({ verse: verse.v })}
               onclick={() => flashNote(piece.mark!.n, piece.mark!.index)}
             >
               {piece.mark.n}
@@ -80,10 +81,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           type="button"
           class="note-toggle"
           aria-expanded={openInline}
-          aria-label={`Nota al pie del versículo ${verse.v}`}
+          aria-label={m.reader_note_aria({ verse: verse.v })}
           onclick={() => (openInline = !openInline)}
         >
-          {openInline ? 'ocultar nota' : 'leer nota'}
+          {openInline ? m.reader_hide_note() : m.reader_read_note()}
         </button>{/if}
     </p>
     {#if hasNotes}

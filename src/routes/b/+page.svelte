@@ -18,8 +18,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
+  import { m } from '#lib/paraglide/messages';
   import { page } from '$app/state';
-  import { resolve } from '$app/paths';
+  import { getLocale, type Locale } from '#lib/paraglide/runtime';
+  import { appHref, changeLocale } from '#lib/urls.ts';
   import DayPicker from '#lib/components/DayPicker.svelte';
   import EditionPicker from '#lib/components/EditionPicker.svelte';
   import MarginNote from '#lib/components/MarginNote.svelte';
@@ -80,7 +82,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   let progress = $state(0);
   let returnTarget = $state<ReturnTarget | null>(null);
 
-  const lang = $derived(store.lang);
+  // El idioma de la Biblia sigue al idioma de la interfaz (locale por URL/cookie).
+  const lang = $derived.by(() => {
+    void page.url;
+    return getLocale();
+  });
   const dayObj = $derived(plan?.days.find((d) => d.n === day) ?? null);
   const edition = $derived(store.editionFor(lang, index));
   const reading = $derived<Reading | null>(
@@ -114,7 +120,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     if (todayDay === null || day === PLAN_FINISHED) return '';
     const diff = todayDay - day;
     if (diff <= 0) return '';
-    return diff === 1 ? '(ayer)' : `(hace ${diff} días)`;
+    return diff === 1 ? m.reader_yesterday() : m.reader_days_ago({ count: diff });
   });
 
   /** Cita con el nombre corto del libro ("II Macabeos 3-4"). */
@@ -227,9 +233,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
    * navegaciones que no hemos hecho nosotros (atrás/adelante) comparando con la
    * última clave propia, y se sincronizan día y posición de lectura.
    */
+  /** true cuando el lector ya leyó el estado guardado y el día inicial. */
+  let readerReady = $state(false);
+
   $effect(() => {
     const state: HistoryState = page.state ?? {};
     const url = page.url;
+    if (!readerReady) return;
     const key = navKey(`${url.pathname}${url.search}`, state);
     if (key === selfNavigationKey) {
       selfNavigationKey = '';
@@ -261,6 +271,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     if (!nextLang || !nextEdition) return;
     if (!index?.languages[nextLang]?.editions.includes(nextEdition)) return;
     store.setTranslation(nextLang, nextEdition);
+    // Elegir la Biblia de otro idioma también cambia la locale de la interfaz.
+    if (nextLang !== lang) void changeLocale(nextLang as Locale);
   }
 
   let confirmUnread = $state(false);
@@ -647,6 +659,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       const doy = dayOfYear(now);
       todayDay = doy;
       day = requestedDay ?? (doy > TOTAL_DAYS ? PLAN_FINISHED : doy);
+      readerReady = true;
       void shallowGoto(`${location.pathname}${location.search}`, { day }, true);
     } catch (err) {
       metaError = err instanceof Error ? err.message : String(err);
@@ -657,8 +670,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <svelte:window onkeydown={onUnmarkKeydown} />
 
 <svelte:head>
-  <title>{day === PLAN_FINISHED ? 'Fin del plan' : `Día ${day}`} · Biblia en un año</title>
-  <meta name="description" content="Plan de lectura de la Biblia en 365 días" />
+  <title
+    >{day === PLAN_FINISHED ? m.section_label_end() : m.reader_day({ day })} · {m.app_title()}</title
+  >
+  <meta name="description" content={m.app_subtitle()} />
 </svelte:head>
 
 <div class="min-h-dvh bg-base-100 text-base-content">
@@ -670,7 +685,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         type="button"
         class="btn h-auto w-11 shrink-0 self-stretch btn-ghost px-0 btn-md"
         disabled={day <= 1 && day !== PLAN_FINISHED}
-        aria-label="Día anterior"
+        aria-label={m.reader_prev_day_aria()}
         onclick={() => setDay(day === PLAN_FINISHED ? TOTAL_DAYS : day - 1)}
       >
         ‹
@@ -680,19 +695,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         <div class="min-w-0">
           <p class="text-sm font-semibold">
             {#if day === PLAN_FINISHED}
-              Plan completado
+              {m.reader_finished()}
             {:else}
-              Día {dayPadded}&nbsp;<span class="font-normal opacity-50">/ {TOTAL_DAYS}</span>
+              {m.reader_day({ day: dayPadded })}&nbsp;<span class="font-normal opacity-50">
+                {m.reader_of_total({ total: TOTAL_DAYS })}
+              </span>
               {#if pastLabel}
                 <span class="ml-1.5 text-xs font-normal opacity-60">{pastLabel}</span>
               {/if}
               {#if isRead}
-                <span class="ml-1.5 badge align-middle badge-xs badge-success">leído</span>
+                <span class="ml-1.5 badge align-middle badge-xs badge-success">
+                  {m.picker_read_suffix().replace(', ', '')}
+                </span>
               {/if}
             {/if}
           </p>
           <p class="text-xs leading-snug text-balance opacity-60">
-            {day === PLAN_FINISHED ? 'El plan anual ha terminado' : headerLine}
+            {day === PLAN_FINISHED ? m.reader_finished_hint() : headerLine}
           </p>
         </div>
 
@@ -708,16 +727,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             class="btn btn-primary btn-xs"
             onclick={() => setDay(todayTarget ?? 1)}
           >
-            Hoy
+            {m.reader_today()}
           </button>
         {/if}
         <button
           type="button"
           class="btn btn-ghost btn-xs"
-          aria-label="Elegir día"
+          aria-label={m.reader_pick_day()}
           onclick={() => (pickerOpen = true)}
         >
-          Elegir día
+          {m.reader_pick_day()}
         </button>
       </div>
 
@@ -725,7 +744,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         type="button"
         class="btn h-auto w-11 shrink-0 self-stretch btn-ghost px-0 btn-md"
         disabled={nextDay === null}
-        aria-label="Día siguiente"
+        aria-label={m.reader_next_day_aria()}
         onclick={() => setDay(day + 1)}
       >
         ›
@@ -743,7 +762,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   <main bind:this={mainEl} class="mx-auto w-full max-w-[60rem] px-4 pt-6 pb-24">
     {#if metaError}
       <div class="alert alert-error">
-        <span>No se pudieron cargar los datos: {metaError}</span>
+        <span>{m.reader_loading_data({ error: metaError })}</span>
       </div>
     {:else if !plan || !index || !canon}
       <div class="space-y-3 py-8" aria-busy="true">
@@ -756,30 +775,29 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       </div>
     {:else if loadError}
       <div class="alert alert-error">
-        <span>{loadError}</span>
+        <span>{m.reader_loading_data({ error: loadError })}</span>
       </div>
     {:else if day === PLAN_FINISHED}
       <section class="py-10">
         <div class="reading-row">
           <div class="col-text">
-            <p class="section-label">Fin del plan</p>
-            <h1 class="ref-citation">Has llegado al final del plan</h1>
+            <p class="section-label">{m.section_label_end()}</p>
+            <h1 class="ref-citation">{m.plan_finished_title()}</h1>
             <p class="mt-4 text-base leading-relaxed opacity-80">
-              Hoy es el día {todayDay} del año y el plan de lectura tiene {TOTAL_DAYS} días. Vuelve el
-              <strong>1 de enero</strong> para empezar de nuevo, o elige cualquier día para releerlo.
+              {m.plan_finished_body({ day: todayDay ?? 0, total: TOTAL_DAYS })}
             </p>
             <p class="mt-3 text-sm opacity-60">
-              Has marcado {store.readCount()} de {TOTAL_DAYS} días como leídos.
+              {m.plan_finished_progress({ done: store.readCount(), total: TOTAL_DAYS })}
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
               <button type="button" class="btn btn-primary" onclick={() => setDay(1)}>
-                Empezar por el día 1
+                {m.plan_start_day1()}
               </button>
               <button type="button" class="btn btn-ghost" onclick={() => setDay(TOTAL_DAYS)}>
-                Ver el día {TOTAL_DAYS}
+                {m.plan_view_last({ total: TOTAL_DAYS })}
               </button>
               <button type="button" class="btn btn-ghost" onclick={() => (pickerOpen = true)}>
-                Elegir un día
+                {m.plan_pick_day()}
               </button>
             </div>
           </div>
@@ -799,7 +817,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       </div>
     {:else}
       <div class="relative">
-        <ReadingSection refs={allRefs} {lang} />
+        <ReadingSection refs={allRefs} />
 
         <div class="margin-rail">
           {#each marginNotes as item (item.anchor)}
@@ -816,15 +834,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             class="btn {isRead ? 'btn-outline btn-error' : 'btn-primary'}"
             onclick={toggleRead}
           >
-            {#if isRead}Desmarcar día como leído{:else}Marcar día como leído{/if}
+            {#if isRead}{m.reader_unmark_read()}{:else}{m.reader_mark_read()}{/if}
           </button>
           {#if isRead && nextDay !== null}
             <button type="button" class="btn ml-auto btn-ghost" onclick={() => setDay(nextDay)}>
-              Día siguiente →
+              {m.reader_next_day()}
             </button>
           {/if}
-          <button type="button" class="btn btn-ghost" onclick={() => void goto(resolve('/'))}>
-            Regresar a la página principal
+          <button
+            type="button"
+            class="btn btn-ghost"
+            onclick={() => {
+              // eslint-disable-next-line svelte/no-navigation-without-resolve -- localizeHref ya devuelve la ruta localizada
+              void goto(appHref('/', getLocale()));
+            }}
+          >
+            {m.reader_back_home()}
           </button>
         </div>
         {#if isRead && day === TOTAL_DAYS}
@@ -839,15 +864,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   {#if returnTarget}
     <div class="return-chip">
       <button type="button" class="btn shadow-lg btn-primary btn-sm" onclick={returnToReading}>
-        ↩ Volver a la lectura
+        {m.reader_return_chip()}
         {#if returnTarget.day !== day && returnTarget.day !== PLAN_FINISHED}
-          <span class="opacity-80">(día {returnTarget.day})</span>
+          <span class="opacity-80">{m.reader_return_chip_day({ day: returnTarget.day })}</span>
         {/if}
       </button>
       <button
         type="button"
         class="btn btn-circle btn-ghost shadow-lg btn-sm"
-        aria-label="Descartar"
+        aria-label={m.reader_return_dismiss()}
         onclick={() => (returnTarget = null)}
       >
         ✕
@@ -858,15 +883,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   {#if confirmUnread}
     <div class="unmark-overlay" role="presentation" onclick={dismissUnread}>
       <div class="unmark-dialog" role="dialog" aria-modal="true" aria-labelledby="unmark-title">
-        <h3 id="unmark-title" class="text-lg">Desmarcar día</h3>
+        <h3 id="unmark-title" class="text-lg">{m.unmark_dialog_title()}</h3>
         <p class="mt-3">
-          ¿Esta seguro que desea desmarcar el día {String(day).padStart(3, '0')}
-          ({#each allRefs as ref, i (ref.key)}{#if i > 0};&nbsp;{/if}{shortCitation(ref)}{/each})
-          como leído?
+          {m.unmark_question({
+            day: String(day).padStart(3, '0'),
+            readings: allRefs.map((ref) => shortCitation(ref)).join('; ')
+          })}
         </p>
         <div class="mt-5 flex justify-end gap-2">
-          <button type="button" class="btn btn-primary" onclick={dismissUnread}>No</button>
-          <button type="button" class="btn btn-ghost" onclick={confirmUnmark}>Sí</button>
+          <button type="button" class="btn btn-primary" onclick={dismissUnread}>
+            {m.unmark_no()}
+          </button>
+          <button type="button" class="btn btn-ghost" onclick={confirmUnmark}>
+            {m.unmark_yes()}
+          </button>
         </div>
       </div>
     </div>

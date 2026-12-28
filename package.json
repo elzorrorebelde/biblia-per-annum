@@ -5,19 +5,22 @@
   "type": "module",
   "imports": {
     "#lib": "./src/lib/index.js",
-    "#lib/*": "./src/lib/*"
+    "#lib/*": "./src/lib/*",
+    "#lib/server/*": "./src/lib/server/*"
   },
   "scripts": {
     "dev": "vite dev",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale",
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "bun run i18n:compile && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
     "data:build": "python3 scripts/build-data.py",
-    "data:verify": "python3 scripts/verify-data.py"
+    "data:verify": "python3 scripts/verify-data.py",
+    "check:i18n": "inlang check --project ./project.inlang"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -40,7 +43,9 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "@inlang/paraglide-js": "^3.5.1",
+    "@inlang/cli": "^3.8.0"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",

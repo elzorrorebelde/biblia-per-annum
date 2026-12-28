@@ -16,11 +16,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
 <script lang="ts">
-  import { chapterLabel } from '#lib/format.ts';
+  import { m } from '#lib/paraglide/messages';
   import type { PreparedRef } from '#lib/reading.ts';
   import VerseRow from './VerseRow.svelte';
 
-  let { refs, lang }: { refs: PreparedRef[]; lang: string } = $props();
+  let { refs }: { refs: PreparedRef[] } = $props();
 </script>
 
 {#if refs.length > 0}
@@ -33,12 +33,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         {#each ref.parts as part (part.ch)}
           {#if ref.parts.length > 1}
             <div class="reading-row">
-              <h3 class="col-text chapter-mark">{chapterLabel(part.ch, lang)}</h3>
+              <h3 class="col-text chapter-mark">{m.reader_chapter({ ch: part.ch })}</h3>
             </div>
           {/if}
           {#if part.arg}
             <div class="reading-row">
-              <section class="col-text chapter-arg" aria-label="Argumento del capítulo">
+              <section class="col-text chapter-arg" aria-label={m.reader_argument_aria()}>
                 <p>{part.arg}</p>
               </section>
             </div>

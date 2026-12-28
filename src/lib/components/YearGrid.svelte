@@ -16,6 +16,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages';
+  import { getLocale } from '#lib/paraglide/runtime';
   import { squareFor } from '#lib/streak.svelte.ts';
 
   let {
@@ -32,16 +34,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   function titleFor(year: number, day: number): string {
-    const label = new Intl.DateTimeFormat('es-ES', {
+    const label = new Intl.DateTimeFormat(getLocale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'short'
     }).format(new Date(year, 0, day));
-    return `${label} — día ${day} del plan`;
+    return `${label} — ${m.reader_day({ day })}`;
   }
 </script>
 
-<div class="year-scroller" role="region" aria-label="Histórico de lectura">
+<div class="year-scroller" role="region" aria-label={m.dashboard_streak_title()}>
   {#each years as y (y.year)}
     <div class="year-grid">
       <p class="year-label">{y.year}</p>
@@ -51,7 +53,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             type="button"
             class={stateClass(day, y.today, y.read)}
             title={titleFor(y.year, day)}
-            aria-label={`Día ${day} del plan de ${y.year}`}
+            aria-label={m.picker_day_aria({ day, date: String(y.year), read: '' })}
             onclick={() => onPick(y.year, day)}
           ></button>
         {/each}

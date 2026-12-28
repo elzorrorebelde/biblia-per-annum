@@ -12,6 +12,9 @@ bun.lockb
 /.svelte-kit
 /.devenv
 
+# Proyecto inlang gestionado por sus herramientas (.meta.json, README, cache…)
+/project.inlang
+
 # Config de agente y skills vendored
 /.pi
 /.agents/skills

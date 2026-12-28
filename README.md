@@ -39,6 +39,9 @@ Git hooks (input `git-hooks` de devenv, se instalan solos al entrar al shell):
 `trim-trailing-whitespace` y `check-merge-conflicts`. Los patrones excluyen
 `static/data/`, `data/`, `.pi/` y `.agents/skills/`.
 
+El puerto del servidor de desarrollo está fijado en `15273` (`devenv.nix`, sin
+`ports.allocate`) para que la URL no cambie entre arranques.
+
 Si Vite 8 falla con `vite:command-lock`, quedó un `vite dev` huérfano de una
 sesión anterior: `pkill -f "vite.js dev"` y reintenta.
 
@@ -204,6 +207,63 @@ En el dashboard (`/`) un menú de cajón (hamburguesa, arriba a la izquierda) pe
 exportar los datos del dispositivo a JSON y combinar un respaldo importado con los
 datos locales (unión de días; las traducciones importadas sólo llenan idiomas que el
 dispositivo no tiene).
+
+## Internacionalización
+
+La interfaz usa [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) (inlang),
+cuyos mensajes viven en `messages/<locale>.json` (formato de mensajes de inlang; el proyecto
+inlang está en `project.inlang/`).
+
+- Idiomas: `es` (base), `en`, `de`, `fr`, `it`, `la`, `pl`, `pt` — los mismos de las Biblias.
+- Estrategia: `url`, `cookie`, `baseLocale` (configurada en `vite.config.ts` y en
+  `bun run i18n:compile`). La URL manda y **todas** las rutas llevan prefijo de idioma, también
+  el locale base: `/es`, `/es/b`, `/en`, `/en/b`, `/fr/`… (`src/lib/urls.ts` → `appHref`). `/`
+  y `/b` sin prefijo redirigen con 308 a `/es` y `/es/b` (`src/routes/+layout.ts`); en el build
+  estático quedan como páginas de redirección. `src/hooks.server.ts` detecta el idioma y
+  `src/hooks.ts` (`reroute`) quita el prefijo para enrutar. `src/app.html` usa
+  `%paraglide.lang%` / `%paraglide.dir%`.
+- El generado (`src/lib/paraglide/`) y la caché de inlang no se versionan: se compilan al
+  arrancar `vite dev`/`vite build` y con `bun run i18n:compile` (que también corre antes de
+  `bun run check`).
+- `bun run check:i18n` valida el proyecto inlang.
+- El prerender incluye todas las rutas localizadas (`/es`, `/es/b`, `/en`, `/en/b`, …) y las
+  páginas de redirección de `/` y `/b`.
+- Nota de desarrollo: `bun run check`/`build` recompilan `src/lib/paraglide`; si el servidor de
+  Vite está corriendo, reinícialo después (`devenv down && devenv up -d`) para que recargue los
+  módulos virtuales de paraglide.
+- **Selector de traducción** (`EditionPicker` en la cabecera del lector), agrupado por idioma:
+  elegir una Biblia de otro idioma cambia también la **locale de la interfaz** (fija la cookie
+  con `setLocale`, guarda la traducción en `editionByLang[lang]` y navega con carga completa a
+  la URL localizada equivalente conservando ruta y query: `/es/b?d=360` → `/fr/b?d=360`).
+- **Selector de idioma de la interfaz** (`LocalePicker`, `src/lib/components/`): en el **cajón
+  del dashboard** (`/<idioma>/`), encima de «Tus datos». Cambia la locale (misma mecánica de
+  cookie + navegación) y, con ella, la Biblia mostrada pasa a la traducción guardada para ese
+  idioma o a la primera disponible. El locale inicial es el de la URL con la que se llegó.
+- La **Biblia mostrada sigue al idioma de la interfaz**: se usa la traducción elegida para ese
+  idioma (`editionByLang`) o, si aún no se ha elegido, la primera disponible de `index.json`
+  (es → Scío, en → Challoner, fr → Crampon, de → Allioli, it → Martini, la → Vulgata,
+  pl → Kozłowski, pt → Farinha).
+- El prerender incluye todas las rutas localizadas (`/es`, `/es/b`, `/en`, `/en/b`, …) y las
+  páginas de redirección de `/` y `/b`.
+- Nota de desarrollo: `bun run check`/`build` recompilan `src/lib/paraglide`; si el servidor de
+  Vite está corriendo, reinícialo después (`devenv down && devenv up -d`) para que recargue los
+  módulos virtuales de paraglide.
+- **Un único selector: el de traducción de la Biblia** (`EditionPicker` en la cabecera del
+  lector), agrupado por idioma. Elegir una Biblia de otro idioma cambia también la **locale de
+  la interfaz**: se fija la cookie (`setLocale`), se guarda la traducción en
+  `editionByLang[lang]` y se navega a la URL localizada equivalente conservando ruta y query
+  (`/es/b?d=360` → `/fr/b?d=360`). El locale inicial es el de la URL con la que se llegó
+  (`/es`, `/en`, …); no hay otro desplegable de idioma.
+- La **Biblia mostrada sigue al idioma de la interfaz**: se usa la traducción elegida para ese
+  idioma (`editionByLang`) o, si aún no se ha elegido, la primera disponible de `index.json`
+  (es → Scío, en → Challoner, fr → Crampon, de → Allioli, it → Martini, la → Vulgata,
+  pl → Kozłowski, pt → Farinha).
+- Las fechas usan `Intl` con el locale activo; los nombres de los libros y los rangos de cita
+  («capítulos 5 y 6») siguen el idioma de la edición bíblica elegida, no el de la interfaz.
+
+Para añadir cadenas: crea la clave en `messages/es.json` y en el resto de locales (mismas
+variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ ... })` desde
+`#lib/paraglide/messages`.
 
 ## Despliegue en GitHub Pages
 

@@ -17,10 +17,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { resolve } from '$app/paths';
+  import { getLocale } from '#lib/paraglide/runtime';
+  import { appHref } from '#lib/urls.ts';
   import DataModal from '#lib/components/DataModal.svelte';
+  import LocalePicker from '#lib/components/LocalePicker.svelte';
   import YearGrid from '#lib/components/YearGrid.svelte';
   import { createBackup } from '#lib/backup.ts';
+  import { m } from '#lib/paraglide/messages';
   import { currentStreak, currentYear, dayOfYear, longestStreak } from '#lib/streak.svelte.ts';
   import { store } from '#lib/state.svelte.ts';
 
@@ -45,11 +48,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   const best = $derived(longestStreak(store.readDays));
 
   function goToReadings(): void {
-    void goto(resolve('/b'));
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- appHref ya devuelve la ruta localizada
+    void goto(appHref('/b', getLocale()));
   }
 
   function pickDay(_year: number, day: number): void {
-    void goto(resolve(`/b?d=${day}`));
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- appHref ya devuelve la ruta localizada
+    void goto(`${appHref('/b', getLocale())}?d=${day}`);
   }
 
   function openImport(): void {
@@ -58,7 +63,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   function downloadBackup(): void {
-    const backup = createBackup(store.readDays, store.lang, store.editionByLang);
+    const backup = createBackup(store.readDays, getLocale(), store.editionByLang);
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -86,8 +91,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <svelte:window onvisibilitychange={refreshOnVisible} onfocus={refreshOnVisible} />
 
 <svelte:head>
-  <title>Biblia en 1 año</title>
-  <meta name="description" content="Plan de lectura de la Biblia católica en un año" />
+  <title>{m.app_title()}</title>
+  <meta name="description" content={m.app_subtitle()} />
 </svelte:head>
 
 <div class="drawer min-h-dvh">
@@ -97,7 +102,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       <button
         type="button"
         class="btn btn-square btn-ghost btn-sm"
-        aria-label="Abrir menú de datos"
+        aria-label={m.dashboard_menu_open_aria()}
         onclick={() => (drawerOpen = true)}
       >
         <svg
@@ -119,17 +124,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     <main class="mx-auto w-full max-w-4xl flex-1 px-4 pt-4 pb-10">
       <header class="mb-10 text-center">
-        <h1 class="text-5xl">La Biblia en 1 año</h1>
+        <h1 class="text-5xl">{m.app_title()}</h1>
         <p class="mt-3 text-lg opacity-70">
-          El canon de la Biblia de la Iglesia Católica, según los concilios de Hipona
-          (393&nbsp;d.&nbsp;C.) y Cartago (397&nbsp;d.&nbsp;C.), para leer en 1 año.
+          {m.app_subtitle()}
         </p>
         <div class="mt-6">
           <button type="button" class="btn btn-lg btn-primary" onclick={goToReadings}>
             {#if todayPlanDay}
-              Ir a las lecturas para el día {String(todayPlanDay).padStart(3, '0')} de {currentYear}
+              {m.dashboard_cta({ day: String(todayPlanDay).padStart(3, '0'), year: currentYear })}
             {:else}
-              Ver el plan de lecturas
+              {m.dashboard_cta_generic()}
             {/if}
           </button>
         </div>
@@ -138,23 +142,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       <section class="mb-10" aria-labelledby="streak-title">
         <div class="mb-3 flex items-end justify-between gap-4">
           <div>
-            <h2 id="streak-title" class="text-xl">Histórico de tu racha de lectura</h2>
+            <h2 id="streak-title" class="text-xl">{m.dashboard_streak_title()}</h2>
             <p class="text-sm opacity-60">
-              Un cuadro por día del plan: verde, leído; cuadro vacío, no leído.
+              {m.dashboard_streak_hint()}
             </p>
           </div>
           {#if done > 0}
             <dl class="flex gap-6 text-center">
               <div>
-                <dt class="text-xs opacity-60">Racha</dt>
+                <dt class="text-xs opacity-60">{m.dashboard_stat_streak()}</dt>
                 <dd class="text-2xl font-bold">{streak}</dd>
               </div>
               <div>
-                <dt class="text-xs opacity-60">Récord</dt>
+                <dt class="text-xs opacity-60">{m.dashboard_stat_record()}</dt>
                 <dd class="text-2xl font-bold">{best}</dd>
               </div>
               <div>
-                <dt class="text-xs opacity-60">Leídos</dt>
+                <dt class="text-xs opacity-60">{m.dashboard_stat_done()}</dt>
                 <dd class="text-2xl font-bold">
                   {done}<span class="text-sm opacity-50">/{TOTAL_DAYS}</span>
                 </dd>
@@ -165,7 +169,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         <YearGrid {years} onPick={pickDay} />
       </section>
 
-      <section aria-label="Acerca de este proyecto">
+      <section aria-label={m.about_title()}>
         <div class="rounded-box border border-base-300 bg-base-200/40 p-6">
           <p class="leading-relaxed opacity-80">
             El plan de lectura fue desarrollado por el Dr. Taylor Marshall y la fuente de las
@@ -179,36 +183,28 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
               Scriptura
             </a>, de la Fraternidad Sacerdotal San Pío X.
           </p>
-          <p class="mt-3 text-sm opacity-60">
-            Este proyecto no tiene afiliación con el Dr. Taylor Marshall ni con la Fraternidad
-            Sacerdotal San Pío X.
-          </p>
+          <p class="mt-3 text-sm opacity-60">{m.about_no_affiliation()}</p>
         </div>
       </section>
     </main>
   </div>
 
   <div class="drawer-side z-50">
-    <label for="data-drawer" class="drawer-overlay" aria-label="Cerrar menú"></label>
+    <label for="data-drawer" class="drawer-overlay" aria-label={m.picker_close()}></label>
     <aside class="min-h-full w-72 bg-base-200">
       <div class="menu w-full p-4">
-        <h2 class="menu-title">Tus datos</h2>
+        <h2 class="menu-title">{m.locale_picker_aria()}</h2>
+        <LocalePicker />
+        <h2 class="mt-4 menu-title">{m.dashboard_menu_title()}</h2>
         <ul>
           <li>
-            <button type="button" onclick={openImport}>
-              Combinar los datos en este dispositivo…
-            </button>
+            <button type="button" onclick={openImport}>{m.dashboard_menu_import()}</button>
           </li>
           <li>
-            <button type="button" onclick={downloadBackup}>
-              Descargar mis datos para este dispositivo
-            </button>
+            <button type="button" onclick={downloadBackup}>{m.dashboard_menu_export()}</button>
           </li>
         </ul>
-        <p class="mt-3 px-2 text-xs leading-relaxed opacity-60">
-          Tus días leídos y traducciones viven sólo en este navegador. Descárgalos para pasarlos a
-          otro dispositivo o combínalos con un respaldo anterior.
-        </p>
+        <p class="mt-3 px-2 text-xs leading-relaxed opacity-60">{m.dashboard_menu_hint()}</p>
       </div>
     </aside>
   </div>

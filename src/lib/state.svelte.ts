@@ -177,7 +177,8 @@ class Store {
   }
 
   private persist(): void {
-    if (!browser) return;
+    // Antes de init() el estado es sólo los valores por defecto: no persistir.
+    if (!browser || !this.loaded) return;
     const payload: Stored = {
       lang: this.lang,
       editionByLang: this.editionByLang,

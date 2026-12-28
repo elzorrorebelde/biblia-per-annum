@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getLocale } from '#lib/paraglide/runtime';
 import type { Ref } from './types.ts';
 
 /** "La Santa Biblia – Felipe Scío de San Miguel" -> "Felipe Scío de San Miguel" */
@@ -41,15 +42,19 @@ export function dayOfYear(date = new Date()): number {
   return Math.floor((today - start) / 86_400_000) + 1;
 }
 
-const dateFormatter = new Intl.DateTimeFormat('es-ES', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long'
-});
+const dateFormatters: Record<string, Intl.DateTimeFormat> = {};
+
+function dateFormatterFor(locale: string): Intl.DateTimeFormat {
+  return (dateFormatters[locale] ??= new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  }));
+}
 
 /** Fecha real del día n del año ("domingo, 27 de diciembre") en el año indicado. */
 export function dateLabelForDay(n: number, year: number): string {
-  return dateFormatter.format(new Date(year, 0, n));
+  return dateFormatterFor(getLocale()).format(new Date(year, 0, n));
 }
 
 /** "San Marcos" + {ch:3, v:2}–{ch:3, v:4} -> "San Marcos 3, 2-4" */
@@ -126,10 +131,4 @@ export function sectionCitation(name: string, ref: Ref, lang: string): string {
   const verses =
     last === undefined || last === first ? `${w.verse} ${first}` : `${w.verses} ${first}-${last}`;
   return `${name}, ${w.chapter} ${from.ch}, ${verses}`;
-}
-
-/** Rótulo de capítulo para los cortes internos: "Capítulo 2" / "Chapter 2". */
-export function chapterLabel(ch: number, lang: string): string {
-  const word = wordsFor(lang).chapter;
-  return `${word.charAt(0).toUpperCase()}${word.slice(1)} ${ch}`;
 }

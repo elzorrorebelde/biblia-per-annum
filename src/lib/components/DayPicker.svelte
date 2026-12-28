@@ -16,6 +16,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
 <script lang="ts">
+  import { dateLabelForDay } from '#lib/format.ts';
+  import { m } from '#lib/paraglide/messages';
   import type { Day } from '#lib/types.ts';
 
   let {
@@ -54,15 +56,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   class="modal {open ? 'modal-open' : ''}"
   role="dialog"
   aria-modal="true"
-  aria-label="Elegir día"
+  aria-label={m.picker_title()}
 >
   <div class="modal-box max-w-2xl">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <h3 class="text-lg">Elegir día</h3>
-        <p class="text-xs opacity-60">{readDays.length} de 365 días leídos</p>
+        <h3 class="text-lg">{m.picker_title()}</h3>
+        <p class="text-xs opacity-60">{m.picker_progress({ done: readDays.length })}</p>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm" onclick={close}>Cerrar</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick={close}>{m.picker_close()}</button>
     </div>
 
     <div class="mt-4 grid max-h-[60vh] grid-cols-6 gap-1.5 overflow-y-auto p-1 sm:grid-cols-10">
@@ -72,8 +74,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           class="day-cell {readSet.has(day.n) ? 'day-read' : ''} {day.n === current
             ? 'day-current'
             : ''}"
-          title={day.date}
-          aria-label={`Día ${day.n}, ${day.date}${readSet.has(day.n) ? ', leído' : ''}`}
+          title={dateLabelForDay(day.n, new Date().getFullYear())}
+          aria-label={m.picker_day_aria({
+            day: day.n,
+            date: dateLabelForDay(day.n, new Date().getFullYear()),
+            read: readSet.has(day.n) ? m.picker_read_suffix() : ''
+          })}
           aria-current={day.n === current ? 'date' : undefined}
           onclick={() => pick(day.n)}
         >
@@ -82,5 +88,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       {/each}
     </div>
   </div>
-  <button type="button" class="modal-backdrop" aria-label="Cerrar" onclick={close}></button>
+  <button type="button" class="modal-backdrop" aria-label={m.picker_close()} onclick={close}
+  ></button>
 </div>

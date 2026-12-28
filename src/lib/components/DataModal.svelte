@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <script lang="ts">
   import { store } from '#lib/state.svelte.ts';
   import { describeBackup, validateBackup, type BackupFile } from '#lib/backup.ts';
+  import { m } from '#lib/paraglide/messages';
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
 
@@ -47,8 +48,28 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     if (result.ok) {
       parsed = result.data;
     } else {
-      errors = result.errors;
+      errors = result.errors.map((e) => translateError(e));
     }
+  }
+
+  /** Los mensajes de validación llegan en español desde backup.ts: se traducen por clave. */
+  function translateError(error: string): string {
+    if (error.includes('JSON válido')) return m.err_invalid_json();
+    if (error.includes('objeto JSON')) return m.err_not_object();
+    if (error.includes('campo «app»')) return m.err_not_backup();
+    if (error.includes('version»')) return m.err_bad_version();
+    if (error.includes('readDays», la lista')) return m.err_missing_readDays();
+    if (error.includes('enteros entre 1 y 365')) {
+      const match = /contiene (\d+)/.exec(error);
+      return m.err_bad_readDays({ count: match?.[1] ?? '?' });
+    }
+    if (error.includes('«lang»')) return m.err_lang_type();
+    if (error.includes('objeto idioma')) return m.err_bad_editions();
+    if (error.includes('no son texto')) {
+      const match = /contiene (\d+)/.exec(error);
+      return m.err_bad_editions_values({ count: match?.[1] ?? '?' });
+    }
+    return error;
   }
 
   function combine(): void {
@@ -83,11 +104,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       aria-labelledby="merge-title"
       onclick={(e) => e.stopPropagation()}
     >
-      <h3 id="merge-title" class="text-lg">Combinar los datos en este dispositivo</h3>
-      <p class="mt-2 text-sm opacity-70">
-        Sube el archivo JSON descargado en otro dispositivo. Los días marcados se suman a los de
-        este dispositivo y las traducciones sólo se adoptan si aquí no las tienes.
-      </p>
+      <h3 id="merge-title" class="text-lg">{m.import_title()}</h3>
+      <p class="mt-2 text-sm opacity-70">{m.import_hint()}</p>
 
       <input
         type="file"
@@ -97,40 +115,46 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       />
 
       {#if fileName && !parsed && errors.length === 0}
-        <p class="mt-3 text-sm opacity-60">Leyendo {fileName}…</p>
+        <p class="mt-3 text-sm opacity-60">{m.import_reading({ file: fileName })}</p>
       {/if}
 
       {#if errors.length > 0}
         <div class="mt-4 alert text-sm alert-error">
           <span>
-            {errors[0]}{#if errors.length > 1}&nbsp;(+{errors.length - 1} más){/if}
+            {errors[0]}{#if errors.length > 1}&nbsp;{m.err_more_errors({
+                count: errors.length - 1
+              })}{/if}
           </span>
         </div>
       {:else if parsed}
         <div class="mt-4 alert text-sm">
-          <span><strong>{fileName}</strong>: {describeBackup(parsed)}.</span>
+          <span>
+            <strong>{fileName}</strong>: {m.import_summary({
+              file: fileName,
+              summary: describeBackup(parsed)
+            })}
+          </span>
         </div>
       {/if}
 
       {#if addedDays !== null}
         <div class="mt-4 alert text-sm alert-success">
           <span>
-            Listo: se {addedDays === 1
-              ? 'añadió 1 día nuevo'
-              : `añadieron ${addedDays} días nuevos`}. Ahora tienes {store.readDays.length} marcados en
-            este dispositivo.
+            {addedDays === 1
+              ? m.import_done_one({ total: store.readDays.length })
+              : m.import_done_many({ added: addedDays, total: store.readDays.length })}
           </span>
         </div>
       {/if}
 
       <div class="mt-5 flex justify-end gap-2">
         {#if addedDays === null}
-          <button type="button" class="btn btn-ghost" onclick={close}>Cancelar</button>
+          <button type="button" class="btn btn-ghost" onclick={close}>{m.import_cancel()}</button>
           <button type="button" class="btn btn-primary" disabled={!parsed} onclick={combine}>
-            Combinar
+            {m.import_combine()}
           </button>
         {:else}
-          <button type="button" class="btn btn-primary" onclick={close}>Cerrar</button>
+          <button type="button" class="btn btn-primary" onclick={close}>{m.import_close()}</button>
         {/if}
       </div>
     </div>

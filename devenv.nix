@@ -84,8 +84,9 @@ let
 
     exec ${bun} ./node_modules/.bin/prettier --write "''${files[@]}"
   '';
-  # +10000 sobre el 5173 de Vite para no chocar con otros dev servers
-  frontendPort = toString config.processes.frontend.ports.http.value;
+  # Puerto del servidor de desarrollo, fijado (sin `ports.allocate`): así la URL
+  # es siempre la misma. 15273 = 5173 de Vite + 10100; calabozo usa 15173.
+  frontendPort = 15273;
 in
 {
   # https://devenv.sh/basics/
@@ -106,9 +107,8 @@ in
   # `devenv up` levanta el frontend (SvelteKit + Vite con HMR) como servicio.
   processes.frontend = {
     # Vite directamente con Bun (equivalente a `bun run dev`, sin wrapper).
-    exec = "${bun} ./node_modules/vite/bin/vite.js dev --host 127.0.0.1 --port ${frontendPort}";
+    exec = "${bun} ./node_modules/vite/bin/vite.js dev --host 127.0.0.1 --port ${toString frontendPort}";
     cwd = "${config.devenv.root}";
-    ports.http.allocate = 15173;
   };
 
   # https://devenv.sh/services/
@@ -123,7 +123,7 @@ in
   enterShell = ''
     hello         # Run scripts directly
     git --version # Use packages
-    echo "Frontend (Vite HMR): 'devenv up' -> http://127.0.0.1:${frontendPort}"
+    echo "Frontend (Vite HMR): 'devenv up' -> http://127.0.0.1:${toString frontendPort}"
   '';
 
   # https://devenv.sh/tasks/

@@ -16,6 +16,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages';
   import type { Note } from '#lib/types.ts';
 
   let { anchor, verse, notes }: { anchor: string; verse: number; notes: Note[] } = $props();
@@ -29,11 +30,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 </script>
 
-<aside class="verse-margin" data-note-for={anchor} aria-label={`Notas del versículo ${verse}`}>
+<aside class="verse-margin" data-note-for={anchor} aria-label={m.reader_notes_aria({ verse })}>
   <div class="note-wrap {expanded ? 'is-open' : ''}">
     <div class="note-clip">
       {#each notes as note, i (i)}
         <div class="note" data-note-n={note.n ?? ''}>
+          <!-- el número de la edición ayuda a ligar la nota con su marca -->
           {#if note.src}<span class="note-src">{note.src}</span>{/if}
           <!-- eslint-disable-next-line svelte/no-at-html-tags -- HTML de las notas saneado en el build -->
           {@html note.html}
@@ -42,6 +44,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     </div>
   </div>
   <button type="button" class="note-more" aria-expanded={expanded} onclick={toggle}>
-    {expanded ? 'ver menos' : 'ver nota completa'}
+    {expanded ? m.reader_note_less() : m.reader_note_more()}
   </button>
 </aside>

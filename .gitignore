@@ -34,5 +34,9 @@ devenv.local.yaml
 # pre-commit
 .pre-commit-config.yaml
 
+# Paraglide: generado (src/lib/paraglide) y caché de proyecto inlang
+src/lib/paraglide/
+project.inlang/cache/
+
 # Biblias EPUB descargadas (≈400 MB, no versionar)
 data/epubs/
