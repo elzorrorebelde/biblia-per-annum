@@ -29,6 +29,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   let homeHref = $derived(appHref('/', locale));
 </script>
 
+<svelte:head>
+  <title>{m.privacy_title()} · {m.browser_title()}</title>
+</svelte:head>
+
 <SocialMeta title={m.privacy_title()} description={m.privacy_meta_description()} />
 
 <div class="flex min-h-dvh flex-col bg-base-100 text-base-content">

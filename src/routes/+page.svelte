@@ -94,7 +94,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <svelte:window onvisibilitychange={refreshOnVisible} onfocus={refreshOnVisible} />
 
 <svelte:head>
-  <title>{m.app_title()}</title>
+  <title>{m.browser_title()}</title>
   <meta name="description" content={m.app_subtitle()} />
 </svelte:head>
 

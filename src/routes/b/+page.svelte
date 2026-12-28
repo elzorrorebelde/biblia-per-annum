@@ -797,7 +797,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <svelte:head>
   <title
-    >{day === PLAN_FINISHED ? m.section_label_end() : m.reader_day({ day })} · {m.app_title()}</title
+    >{day === PLAN_FINISHED ? m.section_label_end() : m.reader_day({ day })} · {m.browser_title()}</title
   >
   <meta name="description" content={m.app_subtitle()} />
 </svelte:head>
