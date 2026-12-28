@@ -17,14 +17,39 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <script lang="ts">
   import '../app.css';
+  import { onMount } from 'svelte';
+  import { dev } from '$app/env';
   import favicon from '#lib/assets/favicon.svg';
+  import { getLocale } from '#lib/paraglide/runtime';
+  import { m } from '#lib/paraglide/messages';
+  import { SITE_BASE } from '#lib/site.ts';
+  import { appHref } from '#lib/urls.ts';
   import type { LayoutProps } from './$types';
 
   let { children }: LayoutProps = $props();
+
+  let manifestHref = $derived(`${SITE_BASE}${appHref('/manifest.webmanifest', getLocale())}`);
+
+  onMount(() => {
+    // El service worker sólo hace falta para que el navegador ofrezca instalar
+    // el sitio como aplicación; en desarrollo no se registra.
+    if (dev || !('serviceWorker' in navigator)) return;
+    void navigator.serviceWorker.register(`${SITE_BASE}/sw.js`).catch(() => {
+      // Sin service worker la app funciona igual, sólo que no se ofrece instalar.
+    });
+  });
 </script>
 
 <svelte:head>
   <link rel="icon" href={favicon} />
+  <link rel="manifest" href={manifestHref} />
+  <link rel="apple-touch-icon" href={`${SITE_BASE}/icons/apple-touch-icon.png`} />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d232a" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content={m.app_short_name()} />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 </svelte:head>
 
 {@render children()}

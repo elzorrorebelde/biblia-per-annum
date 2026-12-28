@@ -272,15 +272,29 @@ variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ .
 ## Créditos y licencias
 
 - **Código**: GNU Affero General Public License v3.0 (ver `COPYING`).
-- **Favicon**: `src/lib/assets/favicon.svg` — «Open book» de Twemoji, © Twitter, Inc. y otros
-  colaboradores, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El SVG
-  original de Twemoji lleva sus propios metadatos C2PA; se le añadió un comentario con esta
-  atribución al colocarlo como favicon de la aplicación.
+- **Favicon e iconos**: `src/lib/assets/favicon.svg` y los PNG de `static/icons/` (generados a
+  partir del mismo SVG para instalar el sitio como aplicación) — «Open book» de Twemoji,
+  © Twitter, Inc. y otros colaboradores, licencia
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El SVG original de Twemoji lleva
+  sus propios metadatos C2PA; se le añadió un comentario con esta atribución al colocarlo como
+  favicon de la aplicación.
 - **Textos bíblicos**: ediciones EPUB de <https://scriptura.fsspx.org> (Fraternidad Sacerdotal
   San Pío X); plan de lectura del Dr. Taylor Marshall. Sin afiliación con ninguno de los dos.
 - **Imagen de las tarjetas sociales** (`static/twitter-card.jpg`): recorte de _La inspiración de
   San Mateo_ de Caravaggio (h. 1602, dominio público), a partir del archivo de
   [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Caravaggio_-_La_inspiraci%C3%B3n_de_San_Mateo_(San_Luigi_dei_Francesi,_Roma).jpg>).
+
+## Instalación como aplicación (PWA)
+
+- **Manifiesto**: `src/routes/manifest.webmanifest/+server.ts` se prerenderiza uno por idioma
+  (`/<locale>/manifest.webmanifest`) con nombre, nombre corto, descripción y `start_url` en ese
+  idioma; el `<link rel="manifest">` de `src/routes/+layout.svelte` apunta al del idioma de la
+  página.
+- **Service worker**: `static/sw.js` es mínimo (manejador de `fetch` vacío, sin caché) y sólo
+  existe para que el navegador ofrezca instalar el sitio; se registra en el layout fuera de
+  desarrollo.
+- **Iconos**: `static/icons/` (192, 512, 512 _maskable_ y `apple-touch-icon`), más las
+  metaetiquetas de iOS y `theme-color` claro/oscuro en el layout.
 
 ## Despliegue en GitHub Pages
 
