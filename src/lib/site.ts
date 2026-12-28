@@ -17,11 +17,12 @@
 
 /**
  * Origen público del sitio para URLs absolutas (tarjetas sociales, canonical).
- * Se configura con `VITE_SITE_ORIGIN` en el build; por defecto, el de GitHub
- * Pages del repositorio.
+ * Se configura con `VITE_SITE_ORIGIN` en el build; por defecto, el dominio propio
+ * publicado con GitHub Pages.
  */
 export const SITE_ORIGIN = (
-  (import.meta.env.VITE_SITE_ORIGIN as string | undefined) ?? 'https://elzorrorebelde.github.io'
+  (import.meta.env.VITE_SITE_ORIGIN as string | undefined) ??
+  'https://biblia-per-annum.jorgearaya.dev'
 ).replace(/\/$/, '');
 
 /**

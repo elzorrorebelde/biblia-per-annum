@@ -296,44 +296,39 @@ variables `{placeholder}`), ejecuta `bun run i18n:compile` y usa `m.mi_clave({ .
 
 ## Despliegue en GitHub Pages
 
-El workflow `.github/workflows/deploy.yml` construye y publica el sitio en cada
-push a `main` o `master` usando **Bun** y las GitHub Actions oficiales de Pages.
+El workflow `.github/workflows/deploy.yml` construye y publica el sitio con **GitHub
+Actions** (Bun + `actions/upload-pages-artifact` + `actions/deploy-pages`) en cada push a
+`main` o `master`, o a mano con _workflow_dispatch_.
 
-1. Crea el repositorio en GitHub y sube el proyecto:
+Pasos del job `build`: `bun install --frozen-lockfile` → `bun run prepare` →
+`bun run check` (compila paraglide + `svelte-check`) → `bun run lint` (prettier +
+eslint) → `bun run build`; después sube `build/` como artefacto de Pages y el job
+`deploy` lo publica en el entorno `github-pages`.
 
-   ```sh
-   git add -A
-   git commit -m "chore: scaffold SvelteKit static site"
-   gh repo create bible-a-year --public --source=. --push
-   ```
+- **Dominio propio**: el sitio se publica en <https://biblia-per-annum.jorgearaya.dev>
+  (CNAME de `elzorrorebelde.github.io`). `static/CNAME` lleva el dominio dentro del
+  artefacto, por eso el build va con `BASE_PATH=''`, `VITE_SITE_BASE=''` y
+  `VITE_SITE_ORIGIN=https://biblia-per-annum.jorgearaya.dev`.
+- **Pages** está configurado con _Source: GitHub Actions_ (`build_type: workflow`).
+  Para activar HTTPS: _Settings → Pages → Enforce HTTPS_ (o
+  `gh api -X PUT repos/<owner>/<repo>/pages -f https_enforced=true` una vez emitido el
+  certificado).
+- **Si algún día se sirve como `/<repo>`** (sin dominio propio): poner
+  `BASE_PATH=/<repo>`, `VITE_SITE_BASE=/<repo>` y
+  `VITE_SITE_ORIGIN=https://<usuario>.github.io` en el paso de build y borrar
+  `static/CNAME`; `vite.config.ts` aplica `BASE_PATH` a `paths.base` y el `reroute`
+  de `src/hooks.ts` ya contempla la base.
+- `static/.nojekyll` evita que Jekyll ignore archivos que empiezan por `_`.
+- `static/404.html` devuelve al inicio (`/`, que redirige a `/es`).
+- Las rutas se prerenderan (`/`, `/b` como redirecciones y `/es`, `/es/b`, `/en`, …, `/pt/b`);
+  si añades rutas dinámicas (`[param]`) usa `prerender.entries` en `vite.config.ts`.
 
-2. En el repositorio: **Settings → Pages → Build and deployment → Source:
-   GitHub Actions**.
-
-3. Haz push a `main`/`master` (o lanza el workflow manualmente). El sitio quedará en
-   `https://<usuario>.github.io/<repo>/`.
-
-### Base path
-
-GitHub Pages sirve los proyectos en un subdirectorio (`/<repo>`). El workflow
-calcula automáticamente `BASE_PATH=/<nombre-del-repo>` (y lo deja vacío si el repo
-es `<usuario>.github.io`), y `vite.config.ts` lo aplica a `paths.base`.
-
-Para probar el build como en Pages:
+Prueba local del build de producción:
 
 ```sh
-BASE_PATH=/bible-a-year bun run build
+BASE_PATH='' VITE_SITE_BASE='' VITE_SITE_ORIGIN=https://biblia-per-annum.jorgearaya.dev bun run build
+bun run preview
 ```
-
-Si usas dominio propio o el repo `<usuario>.github.io`, compila sin `BASE_PATH`.
-
-### Notas
-
-- `static/.nojekyll` evita que Jekyll ignore archivos que empiezan por `_`.
-- `static/404.html` redirige al inicio del proyecto cuando Pages sirve una ruta
-  inexistente.
-- Las rutas se prerenderan; si añades rutas dinámicas (`[param]`) usa
-  `prerender.entries` en `vite.config.ts` o una página de fallback.
 
 ## Skills de pi
 

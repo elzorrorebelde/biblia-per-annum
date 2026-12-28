@@ -35,23 +35,17 @@ jobs:
       - name: Type check
         run: bun run check
 
-      - name: Compute base path
-        id: base
-        shell: bash
-        run: |
-          repo="${{ github.event.repository.name }}"
-          if [[ "$repo" == *.github.io ]]; then
-            echo "path=" >> "$GITHUB_OUTPUT"
-          else
-            echo "path=/$repo" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Lint
+        run: bun run lint
 
       - name: Build
         env:
-          BASE_PATH: ${{ steps.base.outputs.path }}
-          # origen absoluto para las URLs de las tarjetas sociales y canonical
-          VITE_SITE_ORIGIN: https://${{ github.repository_owner }}.github.io
-          VITE_SITE_BASE: ${{ steps.base.outputs.path }}
+          # El sitio se publica en la raíz de un dominio propio (static/CNAME),
+          # así que no hay base path. El origen se usa en las URLs absolutas de
+          # las tarjetas sociales y el canonical (src/lib/site.ts).
+          BASE_PATH: ''
+          VITE_SITE_BASE: ''
+          VITE_SITE_ORIGIN: https://biblia-per-annum.jorgearaya.dev
         run: bun run build
 
       - name: Upload Pages artifact
