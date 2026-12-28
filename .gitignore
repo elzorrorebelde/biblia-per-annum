@@ -40,3 +40,7 @@ project.inlang/cache/
 
 # Biblias EPUB descargadas (≈400 MB, no versionar)
 data/epubs/
+
+# Documentos de planeación
+plans/
+PLAN.md
