@@ -20,7 +20,8 @@
     "format": "prettier --write .",
     "data:build": "python3 scripts/build-data.py",
     "data:verify": "python3 scripts/verify-data.py",
-    "check:i18n": "inlang check --project ./project.inlang"
+    "check:i18n": "inlang check --project ./project.inlang",
+    "cards:build": "python3 scripts/build-cards.py"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

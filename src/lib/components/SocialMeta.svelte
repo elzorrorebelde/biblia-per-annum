@@ -23,8 +23,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   let { title, description }: { title: string; description: string } = $props();
 
-  /** Tarjeta social: el mismo detalle de Caravaggio, con textos en el idioma activo. */
-  const image = assetUrl('twitter-card.jpg');
   const IMAGE_WIDTH = 1200;
   const IMAGE_HEIGHT = 630;
 
@@ -37,6 +35,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     return canonicalUrl(page.url.pathname);
   });
   const alternateLocales = $derived(locales.filter((l) => l !== locale).map(ogLocale));
+  /** Tarjeta social compuesta para el idioma activo (scripts/build-cards.py). */
+  const image = $derived(assetUrl(`cards/${locale}.jpg`));
 </script>
 
 <svelte:head>
