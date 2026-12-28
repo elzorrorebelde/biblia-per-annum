@@ -29,7 +29,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import ReaderScale from '#lib/components/ReaderScale.svelte';
   import SiteFooter from '#lib/components/SiteFooter.svelte';
   import SocialMeta from '#lib/components/SocialMeta.svelte';
-  import { loadBook, loadCanon, loadIndex, loadPlan } from '#lib/data.ts';
+  import { loadBook, loadCanon, loadIndex, loadPlan, prefetchEdition } from '#lib/data.ts';
+  import { canPrefetch, requestPersistence } from '#lib/data-cache.ts';
   import { citation, dateLabelForDay, dayOfYear } from '#lib/format.ts';
   import {
     SECTION_KEYS,
@@ -314,6 +315,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   let loadToken = 0;
 
+  /**
+   * Descarga en segundo plano la edición activa para leer sin conexión. Se
+   * hace en tiempo ocioso, después de pintar el día, y se calla si el usuario
+   * pidió ahorro de datos o no hay red.
+   */
+  function schedulePrefetch(currentLang: string, currentEdition: string): void {
+    if (!canon || !canPrefetch()) return;
+    requestPersistence();
+    const order = canon.order;
+    const run = () => void prefetchEdition(currentLang, currentEdition, order);
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+    else setTimeout(run, 1500);
+  }
+
   $effect(() => {
     const currentDay = dayObj;
     const currentLang = lang;
@@ -335,6 +350,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         docs = Object.fromEntries(pairs);
         loadedKey = key;
         loading = false;
+        schedulePrefetch(currentLang, currentEdition);
       })
       .catch((err: unknown) => {
         if (token !== loadToken) return;
@@ -496,12 +512,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
    * cuenta como «ya empezado» y el lector pierde su ancla al cambiar el texto
    * de tamaño.
    */
+  /**
+   * Tolerancia (px) para dar por «empezado» un versículo justo bajo la barra.
+   * El encabezado mide fracciones de píxel y el scroll es entero: tras
+   * recolocar un versículo bajo la barra su borde puede quedar unas décimas
+   * por encima del límite y perder el ancla en el siguiente ajuste.
+   */
+  const ANCHOR_SLOP = 2;
+
   function anchorElAtTop(scroll: number): HTMLElement | null {
     if (!verseEls.length) return null;
     let lo = 0;
     let hi = verseEls.length - 1;
     let best: HTMLElement | null = null;
-    const limit = scroll + headerBottom();
+    const limit = scroll + headerBottom() + ANCHOR_SLOP;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
       const docTop = verseEls[mid].getBoundingClientRect().top + window.scrollY;

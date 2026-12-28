@@ -26,13 +26,30 @@
 @import 'tailwindcss';
 @plugin 'daisyui' {
   themes:
-    light --default,
-    dark --prefersdark;
+    nord --default,
+    retro,
+    dracula --prefersdark,
+    black;
 }
 
 @theme {
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+/* En pantallas grandes crece el root: todo el sitio está en `rem`, así que
+   escala a la vez la tipografía, las columnas y los espaciados (el efecto del
+   zoom del navegador, sin encoger el viewport). Móvil y tablet no cambian. */
+@media (min-width: 1024px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1400px) {
+  html {
+    font-size: 20px;
+  }
 }
 
 /* Todos los encabezados con Instrument Serif (sólo tiene peso 400) */
@@ -647,4 +664,26 @@ h6 {
 
 .reader-scale-range {
   width: 100%;
+}
+
+/* Aclaración del dashboard: el fondo cruza toda la ventana (como el footer)
+   mientras el texto sigue alineado con el contenido de <main>. */
+.about-band {
+  position: relative;
+  isolation: isolate;
+  margin-block: 0 2.5rem;
+  padding-block: 1.5rem;
+}
+
+.about-band::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: color-mix(in oklab, var(--color-base-200) 40%, transparent);
+  border-block: 1px solid var(--color-base-300);
 }

@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import { appHref } from '#lib/urls.ts';
   import DataModal from '#lib/components/DataModal.svelte';
   import LocalePicker from '#lib/components/LocalePicker.svelte';
+  import ThemePicker from '#lib/components/ThemePicker.svelte';
   import SiteFooter from '#lib/components/SiteFooter.svelte';
   import SocialMeta from '#lib/components/SocialMeta.svelte';
   import YearGrid from '#lib/components/YearGrid.svelte';
@@ -101,7 +102,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <div class="drawer min-h-dvh">
   <input id="data-drawer" type="checkbox" class="drawer-toggle" bind:checked={drawerOpen} />
-  <div class="drawer-content flex min-h-dvh flex-col">
+  <div class="drawer-content flex min-h-dvh flex-col overflow-x-clip">
     <div class="mx-auto flex w-full max-w-4xl justify-start px-3 pt-3">
       <button
         type="button"
@@ -143,6 +144,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         </div>
       </header>
 
+      <section class="about-band" aria-label={m.about_title()}>
+        <p class="leading-relaxed opacity-80">
+          {m.about_plan()}
+          <a
+            class="link link-primary"
+            href="https://scriptura.fsspx.org/"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {m.about_scriptura()}
+          </a>{m.about_plan_after()}
+        </p>
+        <p class="mt-3 text-sm opacity-60">{m.about_no_affiliation()}</p>
+      </section>
+
       <section class="mb-10" aria-labelledby="streak-title">
         <div class="mb-3 flex items-end justify-between gap-4">
           <div>
@@ -171,34 +187,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           {/if}
         </div>
         <YearGrid {years} onPick={pickDay} />
-      </section>
-
-      <section aria-label={m.about_title()}>
-        <div class="rounded-box border border-base-300 bg-base-200/40 p-6">
-          <p class="leading-relaxed opacity-80">
-            {m.about_plan()}
-            <a
-              class="link link-primary"
-              href="https://scriptura.fsspx.org/"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {m.about_scriptura()}
-            </a>{m.about_plan_after()}
-          </p>
-          <p class="mt-3 text-sm opacity-60">{m.about_no_affiliation()}</p>
-          <p class="mt-2 text-xs opacity-60">
-            {m.about_favicon_credit()}
-            <a
-              class="link"
-              href="https://creativecommons.org/licenses/by/4.0/"
-              rel="noopener noreferrer license"
-              target="_blank"
-            >
-              https://creativecommons.org/licenses/by/4.0/
-            </a>.
-          </p>
-        </div>
       </section>
 
       <section class="mt-10" aria-labelledby="sites-title">
@@ -261,6 +249,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       <div class="menu w-full p-4">
         <h2 class="menu-title">{m.locale_picker_aria()}</h2>
         <LocalePicker />
+        <h2 class="mt-4 menu-title">{m.theme_label()}</h2>
+        <ThemePicker />
         <h2 class="mt-4 menu-title">{m.dashboard_menu_title()}</h2>
         <ul>
           <li>

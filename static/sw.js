@@ -15,16 +15,75 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Service worker mínimo: el navegador exige uno con manejador de `fetch` para
-// ofrecer la instalación del sitio como aplicación. No cachea nada a propósito
-// (los textos y el plan se actualizan y no queremos servir copias viejas): sólo
-// toma el control de las páginas abiertas para que la app sea instalable.
+// Service worker: guarda el «shell» (documentos y recursos inmutables) para
+// que la app instalada abra sin conexión. Los textos de `data/**` NO pasan por
+// aquí a propósito: los administra la capa de caché de la página, con nombre
+// versionado por build (ver src/lib/data-cache.ts).
+const SHELL_CACHE = 'bp-shell-v1';
+// Prefijos que este service worker no debe borrar: los datos son de la página.
+const DATA_PREFIX = 'bp-data-';
+
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => !name.startsWith('bp-shell') && !name.startsWith(DATA_PREFIX))
+          .map((name) => caches.delete(name))
+      );
+      await self.clients.claim();
+    })()
+  );
 });
 
-self.addEventListener('fetch', () => {});
+/** Cache-first para recursos con hash: si está, se sirve; si no, va a la red. */
+async function cacheFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const res = await fetch(request);
+  if (res.ok) void cache.put(request, res.clone()).catch(() => {});
+  return res;
+}
+
+/**
+ * Network-first para navegaciones: el HTML siempre se intenta fresco (el build
+ * cambia y los chunks llevan hash). Sin red, se cae al documento guardado
+ * ignorando la query (`?d=N`), que es el mismo shell.
+ */
+async function navigate(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const res = await fetch(request);
+    if (res.ok) void cache.put(request, res.clone()).catch(() => {});
+    return res;
+  } catch {
+    const cached =
+      (await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true }));
+    return cached ?? Response.error();
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(navigate(request));
+    return;
+  }
+
+  // Sólo los recursos inmutables del build (`/_app/immutable/…`).
+  if (url.pathname.includes('/_app/immutable/')) {
+    event.respondWith(cacheFirst(request));
+  }
+
+  // Todo lo demás (incluidos los JSON de `data/**`) lo resuelve la página.
+});

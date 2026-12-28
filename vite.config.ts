@@ -15,7 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -26,6 +28,27 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 // Configura BASE_PATH (p. ej. "/bible-a-year") para builds de subdirectorio.
 // Vacío para dominios propios o para repos <usuario>.github.io.
 const basePath = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
+
+// Versión de los datos (`static/data/**`): los nombres de caché del cliente la
+// usan para invalidar los textos guardados cuando cambian los JSON. Barato de
+// calcular (ruta + tamaño + mtime) y estable entre builds si nada cambió.
+function dataVersion(): string {
+  const root = path.resolve('static/data');
+  const hash = crypto.createHash('sha256');
+  const walk = (dir: string): void => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile()) {
+        const stat = fs.statSync(full);
+        hash.update(`${path.relative(root, full)}:${stat.size}:${Math.trunc(stat.mtimeMs)}\n`);
+      }
+    }
+  };
+  if (fs.existsSync(root)) walk(root);
+  return hash.digest('hex').slice(0, 10);
+}
 
 // Cada idioma vive en /<locale>/... (también el base, /es); para publicar en
 // estático se prerenderizan todas esas rutas. `/` y `/b` quedan como páginas
@@ -48,6 +71,9 @@ const prerenderEntries: ('*' | `/${string}`)[] = [
 ];
 
 export default defineConfig({
+  define: {
+    __DATA_VERSION__: JSON.stringify(dataVersion())
+  },
   plugins: [
     paraglideVitePlugin({
       project: './project.inlang',

@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Ten projekt nie jest powiązany z dr. Taylorem Marshallem ani z Bractwem Kapłańskim św. Piusa X.",
   "about_plan": "Plan czytań opracował dr Taylor Marshall, a źródłem Bibli (wydania EPUB w ośmiu językach) jest projekt",
   "about_plan_after": " Bractwa Kapłańskiego św. Piusa X.",
@@ -80,7 +79,7 @@
   "privacy_external_body": "Poza GoatCounter nie ma czcionek, skryptów ani osadzonych treści podmiotów trzecich. Linki zewnętrzne (źródło tekstów biblijnych, repozytorium, obrazy) prowadzą do tych stron tylko po kliknięciu, a od tego momentu obowiązują ich własne zasady.",
   "privacy_external_title": "Podmioty trzecie i linki zewnętrzne",
   "privacy_intro": "Ta strona jest aplikacją statyczną: nie ma kont ani naszego serwera, który odbierałby Twoje dane. Poniżej wyjaśniamy, co zapisuje Twoja przeglądarka i co jest mierzone podczas wizyty.",
-  "privacy_local_body": "Aplikacja przechowuje Twoje preferencje w pamięci lokalnej przeglądarki: język, wybrany przekład dla każdego języka, przeczytane dni, ostatnią pozycję czytania oraz rozmiar tekstu czytnika. Zapisywane jest też ciasteczko (PARAGLIDE_LOCALE) z wybranym językiem. Nic z tego nie opuszcza przeglądarki; znika po wyczyszczeniu danych strony i nie trafia do pliku kopii zapasowej.",
+  "privacy_local_body": "Aplikacja przechowuje Twoje preferencje w pamięci lokalnej przeglądarki: język, wybrany przekład dla każdego języka, przeczytane dni, ostatnią pozycję czytania oraz rozmiar tekstu czytnika oraz motyw. Zapisywane jest też ciasteczko (PARAGLIDE_LOCALE) z wybranym językiem. Nic z tego nie opuszcza przeglądarki; znika po wyczyszczeniu danych strony i nie trafia do pliku kopii zapasowej. Ponadto teksty biblijne, które czytasz (oraz reszta aktywnego wydania), są zapisywane w pamięci podręcznej przeglądarki, aby można je było czytać offline.",
   "privacy_local_title": "Co jest zapisywane w Twojej przeglądarce",
   "privacy_meta_description": "Co ta strona zapisuje w Twojej przeglądarce i co mierzy GoatCounter.",
   "privacy_rights_body": "Wszystko, co ta strona zapisuje w Twojej przeglądarce, możesz usunąć w ustawieniach przeglądarki (dane strony). Ponieważ nie mamy serwera z danymi osobowymi, nie ma nic, o czego usunięcie mógłbyś nas prosić. Wiadomości, które do nas napiszesz, przechowujemy tylko tyle, ile potrzeba na odpowiedź.",
@@ -124,6 +123,7 @@
   "sites_scriptura": "Biblia katolicka online (Douay-Rheims, Haydock, Scío, Crampon, Martini, Wulgata…) z klasycznymi komentarzami oraz pliki EPUB do pobrania w ośmiu językach: łacińskim, niemieckim, angielskim, hiszpańskim, francuskim, włoskim, polskim i portugalskim. Od Bractwa Kapłańskiego Świętego Piusa X.",
   "sites_sermonry": "Komentarze świętych i uczonych obok czytań i propriów tradycyjnej Mszy łacińskiej (mszał z 1962 r.), a także lektura duchowa i artykuły. Dostępne wyłącznie w języku angielskim.",
   "sites_title": "Ciekawe strony",
+  "theme_label": "Motyw",
   "unmark_dialog_title": "Odznacz dzień",
   "unmark_no": "Nie",
   "unmark_question": "Czy na pewno chcesz odznaczyć dzień {day} ({readings}) jako przeczytany?",

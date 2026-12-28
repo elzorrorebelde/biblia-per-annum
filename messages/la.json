@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Hoc opus cum D. Taylor Marshall neque cum Fraternitate Sacerdotali Sancti Pii X coniunctum est.",
   "about_plan": "Conspectum lectionum confecit D. Taylor Marshall; fons Bibliarum (editiones EPUB octo linguis) est opus",
   "about_plan_after": " Fraternitatis Sacerdotalis Sancti Pii X.",
@@ -80,7 +79,7 @@
   "privacy_external_body": "Praeter GoatCounter nec litterae nec scripta nec contenta tertiorum insita sunt. Nexus externi (fons textuum biblicorum, repositorium, imagines) te ad illos situs tantum ducunt si premas; inde regulae eorum valent.",
   "privacy_external_title": "Tertii et nexus externi",
   "privacy_intro": "Hic situs est applicatio statica: nec rationes sunt nec servitor noster qui data tua accipiat. Hic explicatur quae navigater tuus servet et quae, cum paginam visitas, metiantur.",
-  "privacy_local_body": "Applicatio praeferentias tuas in memoria locali navigatri servat: linguam, versionem cuique linguae electam, dies iam lectos, novissimam lectionis sedem et lectoris litterarum magnitudinem. Etiam crustulum (PARAGLIDE_LOCALE) linguam electam tenet. Nihil horum navigatrum exit; deletur cum data situs purgas, neque in fasciculo exemplaris includitur.",
+  "privacy_local_body": "Applicatio praeferentias tuas in memoria locali navigatri servat: linguam, versionem cuique linguae electam, dies iam lectos, novissimam lectionis sedem et lectoris litterarum magnitudinem et thema. Etiam crustulum (PARAGLIDE_LOCALE) linguam electam tenet. Nihil horum navigatrum exit; deletur cum data situs purgas, neque in fasciculo exemplaris includitur. Praeterea textus biblici quos legis (et reliqua editio adhibita) in promptuario navigatri servantur ut sine rete legi possint.",
   "privacy_local_title": "Quae in navigatro tuo servantur",
   "privacy_meta_description": "Quae hic situs in navigatro tuo servet et quae GoatCounter metiatur.",
   "privacy_rights_body": "Omnia quae hic situs in navigatro tuo servat ex optionibus navigatri (data situs) delere potes. Cum servitorem cum datis personalibus non habeamus, nihil est quod nobis donandum sit ut deleatur. Epistulae quas nobis scribis tantum quamdiu respondere debemus servantur.",
@@ -124,6 +123,7 @@
   "sites_scriptura": "Biblia catholica in linea (Douay-Rheims, Haydock, Scío, Crampon, Martini, Vulgata…) cum commentariis suis classicis, et librorum EPUB descensio octo linguis: latine, germanice, anglice, hispanice, gallice, italice, polonice, portogallice. A Fraternitate Sacerdotali Sancti Pii X.",
   "sites_sermonry": "Commentarii sanctorum et eruditorum iuxta lectiones et propria Missae traditionalis (Missale anni 1962), necnon lectura spiritualis et articuli. Solum anglice praesto est.",
   "sites_title": "Situs utiles",
+  "theme_label": "Thema",
   "unmark_dialog_title": "Diem dele",
   "unmark_no": "Non",
   "unmark_question": "Nene vis ut dies {day} ({readings}) non amplius lectus notetur?",

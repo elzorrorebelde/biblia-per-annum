@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Ce projet n’est pas affilié au Dr Taylor Marshall ni à la Fraternité sacerdotale Saint-Pie-X.",
   "about_plan": "Le plan de lecture a été élaboré par le Dr Taylor Marshall et la source des Bibles (éditions EPUB en huit langues) provient du projet",
   "about_plan_after": ", de la Fraternité sacerdotale Saint-Pie-X.",
@@ -80,7 +79,7 @@
   "privacy_external_body": "Hormis GoatCounter, il n'y a ni polices, ni scripts, ni contenus intégrés de tiers. Les liens externes (la source des textes bibliques, le dépôt, les images) ne vous mènent à ces sites que si vous cliquez, et à partir de là leurs propres politiques s'appliquent.",
   "privacy_external_title": "Tiers et liens externes",
   "privacy_intro": "Ce site est une application statique : il n'y a ni comptes ni serveur nous appartenant qui reçoive vos données. Cette page explique ce que votre navigateur enregistre et ce qui est mesuré lors de votre visite.",
-  "privacy_local_body": "L'application conserve vos préférences dans le stockage local du navigateur : langue, traduction choisie pour chaque langue, jours déjà lus, dernière position de lecture et taille du texte du lecteur. Un cookie (PARAGLIDE_LOCALE) retient aussi la langue choisie. Rien de tout cela ne quitte le navigateur ; cela disparaît quand vous effacez les données du site et n'est pas inclus dans le fichier de sauvegarde.",
+  "privacy_local_body": "L'application conserve vos préférences dans le stockage local du navigateur : langue, traduction choisie pour chaque langue, jours déjà lus, dernière position de lecture et taille du texte du lecteur et le thème. Un cookie (PARAGLIDE_LOCALE) retient aussi la langue choisie. Rien de tout cela ne quitte le navigateur ; cela disparaît quand vous effacez les données du site et n'est pas inclus dans le fichier de sauvegarde. De plus, les textes bibliques que tu lis (et le reste de l'édition active) sont conservés dans le cache du navigateur pour être lus hors connexion.",
   "privacy_local_title": "Ce qui est enregistré dans votre navigateur",
   "privacy_meta_description": "Ce que ce site enregistre dans votre navigateur et ce que GoatCounter mesure.",
   "privacy_rights_body": "Vous pouvez effacer tout ce que ce site enregistre dans votre navigateur depuis les réglages de celui-ci (données du site). Comme nous n'avons aucun serveur contenant des données personnelles, il n'y a rien à nous demander de supprimer. Les courriels que vous nous envoyez sont conservés le temps nécessaire pour vous répondre.",
@@ -124,6 +123,7 @@
   "sites_scriptura": "La Bible catholique en ligne (Douay-Rheims, Haydock, Scío, Crampon, Martini, Vulgate…) avec ses commentaires classiques, et des téléchargements EPUB en huit langues : latin, allemand, anglais, espagnol, français, italien, polonais et portugais. De la Fraternité sacerdotale Saint-Pie X.",
   "sites_sermonry": "Commentaires de saints et de savants en regard des lectures et des propres de la messe traditionnelle (missel de 1962), ainsi que lectures spirituelles et articles. Disponible en anglais uniquement.",
   "sites_title": "Sites d’intérêt",
+  "theme_label": "Thème",
   "unmark_dialog_title": "Démarquer le jour",
   "unmark_no": "Non",
   "unmark_question": "Es-tu sûr de vouloir démarquer le jour {day} ({readings}) comme lu ?",

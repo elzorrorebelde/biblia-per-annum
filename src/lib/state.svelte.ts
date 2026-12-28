@@ -18,6 +18,7 @@
 import { browser } from '$app/env';
 import { SvelteSet } from 'svelte/reactivity';
 import { clampScaleIndex, DEFAULT_SCALE_INDEX } from './reader-scale';
+import { isTheme, type ThemeChoice } from './theme';
 import type { Index } from './types';
 
 export interface ScrollPos {
@@ -34,6 +35,8 @@ interface Stored {
   scroll?: Record<number, ScrollPos>;
   /** Parada del deslizador de tamaño de texto del lector (índice de READER_SCALES). */
   readerScaleIndex?: number;
+  /** Tema elegido a mano; ausente = seguir el esquema del sistema. */
+  theme?: string;
 }
 
 const KEY = 'bible-a-year:v1';
@@ -58,6 +61,7 @@ class Store {
   editionByLang = $state<Record<string, string>>({});
   readDays = $state<number[]>([]);
   readerScaleIndex = $state(DEFAULT_SCALE_INDEX);
+  theme = $state<ThemeChoice>(null);
   loaded = $state(false);
 
   private scroll: Record<number, ScrollPos> = {};
@@ -70,6 +74,7 @@ class Store {
     if (stored.editionByLang) this.editionByLang = stored.editionByLang;
     if (stored.readDays) this.readDays = stored.readDays.filter((n) => Number.isInteger(n));
     this.readerScaleIndex = clampScaleIndex(stored.readerScaleIndex);
+    this.theme = isTheme(stored.theme) ? stored.theme : null;
     this.scroll = stored.scroll ?? {};
     this.loaded = true;
   }
@@ -85,6 +90,7 @@ class Store {
       }
     }
     this.readerScaleIndex = clampScaleIndex(this.readerScaleIndex);
+    this.theme = isTheme(this.theme) ? this.theme : null;
     this.persist();
   }
 
@@ -115,6 +121,14 @@ class Store {
     const next = clampScaleIndex(index);
     if (next === this.readerScaleIndex) return;
     this.readerScaleIndex = next;
+    this.persist();
+  }
+
+  /** Fija el tema (`null` = seguir el esquema del sistema). */
+  setTheme(choice: ThemeChoice): void {
+    const next = isTheme(choice) ? choice : null;
+    if (next === this.theme) return;
+    this.theme = next;
     this.persist();
   }
 
@@ -199,7 +213,8 @@ class Store {
       editionByLang: this.editionByLang,
       readDays: this.readDays,
       scroll: this.scroll,
-      readerScaleIndex: this.readerScaleIndex
+      readerScaleIndex: this.readerScaleIndex,
+      theme: this.theme ?? undefined
     };
     try {
       localStorage.setItem(KEY, JSON.stringify(payload));

@@ -41,9 +41,58 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }).format(new Date(year, 0, day));
     return `${label} — ${m.reader_day({ day })}`;
   }
+
+  /** Margen (px) que se deja entre el cuadro de hoy y el borde del scroller. */
+  const MARGIN = 18;
+
+  let scroller: HTMLDivElement | undefined = $state();
+  let settled = false;
+
+  /**
+   * Desplaza el carrusel lo justo para que el cuadro de hoy entre en la vista,
+   * sin centrarlo y sin tocar el scroll vertical de la página.
+   */
+  function ensureTodayVisible(smooth: boolean): void {
+    if (!scroller) return;
+    const cell = scroller.querySelector<HTMLElement>('.year-today');
+    if (!cell) return;
+    const box = scroller.getBoundingClientRect();
+    const r = cell.getBoundingClientRect();
+    let delta = 0;
+    if (r.left < box.left + MARGIN) delta = r.left - box.left - MARGIN;
+    else if (r.right > box.right - MARGIN) delta = r.right - box.right + MARGIN;
+    if (delta === 0) return;
+    scroller.scrollTo({
+      left: scroller.scrollLeft + delta,
+      behavior: smooth ? 'smooth' : 'instant'
+    });
+  }
+
+  // `today` llega en un efecto del padre (SSR lo renderiza como null), así que
+  // este efecto se re-ejecuta cuando (`years`) cambia y ya hay `.year-today`.
+  $effect(() => {
+    void years;
+    if (!scroller) return;
+    ensureTodayVisible(settled);
+    settled = true;
+  });
+
+  $effect(() => {
+    if (!scroller) return;
+    const observer = new ResizeObserver(() => {
+      if (settled) ensureTodayVisible(true);
+    });
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  });
 </script>
 
-<div class="year-scroller" role="region" aria-label={m.dashboard_streak_title()}>
+<div
+  class="year-scroller"
+  role="region"
+  aria-label={m.dashboard_streak_title()}
+  bind:this={scroller}
+>
   {#each years as y (y.year)}
     <div class="year-grid">
       <p class="year-label">{y.year}</p>

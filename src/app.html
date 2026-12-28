@@ -23,15 +23,36 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     <meta name="text-scale" content="scale" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Tema según el sistema operativo (claro/oscuro), con escucha de cambios.
-      // Se fija data-theme en <html> antes de pintar para evitar parpadeos y
-      // dejar preparado un futuro override manual del usuario.
+      // Tema: preferencia guardada (localStorage) o, si no hay, el esquema del
+      // sistema (claro → nord, oscuro → dracula). Se fija data-theme en <html>
+      // antes de pintar para evitar parpadeos. Este script no puede importar
+      // módulos, así que repite la lista de temas de src/lib/theme.ts.
       (() => {
+        const COLORS = {
+          nord: '#eceff4',
+          retro: '#ece3ca',
+          dracula: '#282a36',
+          black: '#000000'
+        };
         const media = window.matchMedia('(prefers-color-scheme: dark)');
+        const stored = () => {
+          try {
+            const raw = localStorage.getItem('bible-a-year:v1');
+            const theme = raw ? JSON.parse(raw).theme : null;
+            return typeof theme === 'string' && theme in COLORS ? theme : null;
+          } catch {
+            return null;
+          }
+        };
         const apply = () => {
-          document.documentElement.dataset.theme = media.matches ? 'dark' : 'light';
+          const id = stored() ?? (media.matches ? 'dracula' : 'nord');
+          document.documentElement.dataset.theme = id;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', COLORS[id]);
         };
         apply();
+        // El <meta name="theme-color"> todavía no existe en este punto del head.
+        document.addEventListener('DOMContentLoaded', apply);
         media.addEventListener('change', apply);
       })();
     </script>

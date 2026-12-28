@@ -24,11 +24,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import { m } from '#lib/paraglide/messages';
   import { SITE_BASE } from '#lib/site.ts';
   import { appHref } from '#lib/urls.ts';
+  import { store } from '#lib/state.svelte.ts';
+  import { applyTheme, LIGHT_THEME, themeColor } from '#lib/theme.ts';
   import type { LayoutProps } from './$types';
 
   let { children }: LayoutProps = $props();
 
   let manifestHref = $derived(`${SITE_BASE}${appHref('/manifest.webmanifest', getLocale())}`);
+
+  // Aplica el tema elegido (o el del sistema si no hay elección). El script
+  // inline de app.html ya lo fijó antes de pintar; esto mantiene el estado
+  // sincronizado cuando cambia la preferencia o el esquema del sistema.
+  $effect(() => {
+    applyTheme(store.theme);
+  });
 
   onMount(() => {
     // El service worker sólo hace falta para que el navegador ofrezca instalar
@@ -44,8 +53,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   <link rel="icon" href={favicon} />
   <link rel="manifest" href={manifestHref} />
   <link rel="apple-touch-icon" href={`${SITE_BASE}/icons/apple-touch-icon.png`} />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1d232a" media="(prefers-color-scheme: dark)" />
+  <meta id="theme-color" name="theme-color" content={themeColor(LIGHT_THEME)} />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content={m.app_short_name()} />

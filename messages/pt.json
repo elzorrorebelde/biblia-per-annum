@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Este projeto não tem afiliação com o Dr. Taylor Marshall nem com a Fraternidade Sacerdotal São Pio X.",
   "about_plan": "O plano de leitura foi desenvolvido pelo Dr. Taylor Marshall e a fonte das Bíblias (edições EPUB em oito idiomas) vem do projeto",
   "about_plan_after": ", da Fraternidade Sacerdotal São Pio X.",
@@ -80,7 +79,7 @@
   "privacy_external_body": "Além do GoatCounter não há tipos de letra, scripts nem conteúdos incorporados de terceiros. As ligações externas (a fonte dos textos bíblicos, o repositório, as imagens) só o levam a esses sites se clicar nelas e, a partir daí, aplicam-se as políticas deles.",
   "privacy_external_title": "Terceiros e ligações externas",
   "privacy_intro": "Este site é uma aplicação estática: não há contas nem um servidor nosso que receba os seus dados. Aqui explica-se o que o seu navegador guarda e o que é medido quando visita a página.",
-  "privacy_local_body": "A aplicação guarda as suas preferências no armazenamento local do navegador: idioma, tradução escolhida para cada idioma, os dias já lidos, a última posição de leitura e o tamanho do texto do leitor. Guarda-se também um cookie (PARAGLIDE_LOCALE) com o idioma escolhido. Nada disto sai do navegador; apaga-se ao limpar os dados do site e não é incluído no ficheiro de cópia de segurança.",
+  "privacy_local_body": "A aplicação guarda as suas preferências no armazenamento local do navegador: idioma, tradução escolhida para cada idioma, os dias já lidos, a última posição de leitura e o tamanho do texto do leitor e o tema. Guarda-se também um cookie (PARAGLIDE_LOCALE) com o idioma escolhido. Nada disto sai do navegador; apaga-se ao limpar os dados do site e não é incluído no ficheiro de cópia de segurança. Além disso, os textos bíblicos que lês (e o resto da edição ativa) ficam guardados na cache do navegador para poderes ler sem ligação.",
   "privacy_local_title": "O que é guardado no seu navegador",
   "privacy_meta_description": "O que este site guarda no seu navegador e o que o GoatCounter mede.",
   "privacy_rights_body": "Pode apagar tudo o que este site guarda no seu navegador nas definições do navegador (dados do site). Como não temos servidor com dados pessoais, não há nada que nos possa pedir para apagar. Os e-mails que nos escrever são conservados apenas o tempo necessário para lhe responder.",
@@ -124,6 +123,7 @@
   "sites_scriptura": "A Bíblia católica online (Douay-Rheims, Haydock, Scío, Crampon, Martini, Vulgata…) com os seus comentários clássicos, e downloads em EPUB em oito idiomas: latim, alemão, inglês, espanhol, francês, italiano, polonês e português. Da Fraternidade Sacerdotal São Pio X.",
   "sites_sermonry": "Comentários de santos e estudiosos ao lado das leituras e dos próprios da Missa tradicional (missal de 1962), além de leitura espiritual e artigos. Disponível apenas em inglês.",
   "sites_title": "Sites de interesse",
+  "theme_label": "Tema",
   "unmark_dialog_title": "Desmarcar dia",
   "unmark_no": "Não",
   "unmark_question": "Tem certeza de que deseja desmarcar o dia {day} ({readings}) como lido?",

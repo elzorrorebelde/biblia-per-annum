@@ -16,6 +16,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
 <script lang="ts">
+  import ThemePicker from '#lib/components/ThemePicker.svelte';
   import { m } from '#lib/paraglide/messages';
   import { READER_SCALES, readerScaleFactor } from '#lib/reader-scale.ts';
 
@@ -84,6 +85,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           A<span aria-hidden="true">a</span>
         </span>
       </div>
+      <p class="reader-scale-title mt-3">{m.theme_label()}</p>
+      <ThemePicker />
     </div>
   {/if}
 

@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "about_favicon_credit": "Favicon: «Open book» de Twemoji, © Twitter, Inc. y otros colaboradores, licencia CC BY 4.0.",
   "about_no_affiliation": "Dieses Projekt hat keine Verbindung zu Dr. Taylor Marshall oder zur Priesterbruderschaft St. Pius X.",
   "about_plan": "Der Lesplan wurde von Dr. Taylor Marshall entwickelt; die Bibelquellen (EPUB-Ausgaben in acht Sprachen) stammen aus dem Projekt",
   "about_plan_after": " der Priesterbruderschaft St. Pius X.",
@@ -80,7 +79,7 @@
   "privacy_external_body": "Außer GoatCounter gibt es keine Schriften, Skripte oder eingebetteten Inhalte von Dritten. Externe Links (die Quelle der Bibeltexte, das Repository, die Bilder) führen dich nur dann zu diesen Seiten, wenn du sie anklickst; ab dort gelten deren eigene Richtlinien.",
   "privacy_external_title": "Dritte und externe Links",
   "privacy_intro": "Diese Seite ist eine statische Anwendung: Es gibt keine Konten und keinen eigenen Server, der deine Daten empfängt. Hier steht, was dein Browser speichert und was beim Besuch gemessen wird.",
-  "privacy_local_body": "Die App speichert deine Einstellungen im lokalen Speicher des Browsers: Sprache, die gewählte Übersetzung je Sprache, die bereits gelesenen Tage, die letzte Leseposition und die Textgröße im Leser. Außerdem wird ein Cookie (PARAGLIDE_LOCALE) mit der gewählten Sprache gesetzt. Nichts davon verlässt den Browser; es wird gelöscht, wenn du die Websitedaten löschst, und ist nicht in der Sicherungsdatei enthalten.",
+  "privacy_local_body": "Die App speichert deine Einstellungen im lokalen Speicher des Browsers: Sprache, die gewählte Übersetzung je Sprache, die bereits gelesenen Tage, die letzte Leseposition und die Textgröße im Leser und das Design. Außerdem wird ein Cookie (PARAGLIDE_LOCALE) mit der gewählten Sprache gesetzt. Nichts davon verlässt den Browser; es wird gelöscht, wenn du die Websitedaten löschst, und ist nicht in der Sicherungsdatei enthalten. Außerdem werden die Bibeltexte, die du liest (und der Rest der aktiven Ausgabe), im Browser-Cache gespeichert, damit du sie offline lesen kannst.",
   "privacy_local_title": "Was in deinem Browser gespeichert wird",
   "privacy_meta_description": "Welche Daten diese Seite in deinem Browser speichert und was GoatCounter misst.",
   "privacy_rights_body": "Du kannst alles, was diese Seite in deinem Browser speichert, in den Browsereinstellungen löschen (Websitedaten). Da wir keinen Server mit personenbezogenen Daten betreiben, gibt es nichts, was du von uns löschen lassen müsstest. E-Mails, die du uns schickst, bewahren wir nur so lange auf, wie wir sie beantworten müssen.",
@@ -124,6 +123,7 @@
   "sites_scriptura": "Die katholische Bibel online (Douay-Rheims, Haydock, Scío, Crampon, Martini, Vulgata…) mit ihren klassischen Kommentaren und EPUB-Downloads in acht Sprachen: Latein, Deutsch, Englisch, Spanisch, Französisch, Italienisch, Polnisch und Portugiesisch. Von der Priesterbruderschaft St. Pius X.",
   "sites_sermonry": "Kommentare von Heiligen und Gelehrten neben den Lesungen und Proprien der traditionellen lateinischen Messe (Messbuch von 1962), dazu geistliche Lektüre und Artikel. Nur auf Englisch verfügbar.",
   "sites_title": "Interessante Websites",
+  "theme_label": "Design",
   "unmark_dialog_title": "Tag entfernen",
   "unmark_no": "Nein",
   "unmark_question": "Möchtest du Tag {day} ({readings}) wirklich als ungelesen markieren?",
