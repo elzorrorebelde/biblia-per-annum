@@ -1,4 +1,4 @@
-# Bible a Year
+# Biblia per annum
 
 Aplicación web **100 % frontend y estática** con [SvelteKit](https://svelte.dev/docs/kit)
 y [Bun](https://bun.sh), con [DaisyUI](https://daisyui.com) + Tailwind CSS 4, lista para
