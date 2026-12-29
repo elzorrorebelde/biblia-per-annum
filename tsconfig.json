@@ -8,6 +8,7 @@
     "vite.config.ts",
     "prettier.config.js",
     "eslint.config.js",
-    "scripts/build-redirects.ts"
+    "scripts/build-redirects.ts",
+    "scripts/freejs-license.ts"
   ]
 }
