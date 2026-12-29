@@ -34,6 +34,9 @@ export const SITE_BASE = ((import.meta.env.VITE_SITE_BASE as string | undefined)
   ''
 );
 
+/** Nombre fijo de la app instalada (PWA), igual en todos los idiomas. */
+export const APP_INSTALL_NAME = 'Biblia per annum';
+
 /** URL absoluta de un archivo de `static/` (p. ej. `twitter-card.jpg`). */
 export function assetUrl(file: string): string {
   return `${SITE_ORIGIN}${SITE_BASE}/${file.replace(/^\//, '')}`;

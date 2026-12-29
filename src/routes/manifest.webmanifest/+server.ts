@@ -17,11 +17,12 @@
 
 import { m } from '#lib/paraglide/messages';
 import { baseLocale, getTextDirection, locales, type Locale } from '#lib/paraglide/runtime';
-import { SITE_BASE } from '#lib/site.ts';
+import { APP_INSTALL_NAME, SITE_BASE } from '#lib/site.ts';
 import type { RequestHandler } from './$types';
 
-// Se prerenderiza uno por idioma (`/<locale>/manifest.webmanifest`), así el
-// nombre y la descripción con que el móvil instala la app van en su idioma.
+// Se prerenderiza uno por idioma (`/<locale>/manifest.webmanifest`), así la
+// descripción con que el móvil instala la app va en su idioma; el nombre es
+// siempre el mismo (`Biblia per annum`).
 export const prerender = true;
 
 /** Locale del manifiesto según el prefijo de la URL pedida. */
@@ -41,8 +42,8 @@ export const GET: RequestHandler = ({ url }) => {
   const locale = localeFor(url);
   const manifest = {
     id: sitePath('/'),
-    name: m.app_title({}, { locale }),
-    short_name: m.app_short_name({}, { locale }),
+    name: APP_INSTALL_NAME,
+    short_name: APP_INSTALL_NAME,
     description: m.app_subtitle({}, { locale }),
     lang: locale,
     dir: getTextDirection(locale),

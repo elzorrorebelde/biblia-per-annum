@@ -21,8 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import { dev } from '$app/env';
   import favicon from '#lib/assets/favicon.svg';
   import { getLocale } from '#lib/paraglide/runtime';
-  import { m } from '#lib/paraglide/messages';
-  import { SITE_BASE } from '#lib/site.ts';
+  import { APP_INSTALL_NAME, SITE_BASE } from '#lib/site.ts';
   import { appHref } from '#lib/urls.ts';
   import { store } from '#lib/state.svelte.ts';
   import { applyTheme, LIGHT_THEME, themeColor } from '#lib/theme.ts';
@@ -56,7 +55,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   <meta id="theme-color" name="theme-color" content={themeColor(LIGHT_THEME)} />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content={m.app_short_name()} />
+  <meta name="apple-mobile-web-app-title" content={APP_INSTALL_NAME} />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   {#if !dev}
     <!-- GoatCounter: analítica sin cookies, sólo en producción (ver /<idioma>/privacy). -->
