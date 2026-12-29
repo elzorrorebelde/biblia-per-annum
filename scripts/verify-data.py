@@ -42,7 +42,9 @@ def main() -> int:
         raw = gz = 0
         verses = notes = headings = segs = 0
         bad_refs = 0
-        for b in books:
+        extras = [b for b, ex in index.get("extras", {}).items()
+                  if f"{lang}/{eid}" in ex.get("in", [])]
+        for b in books + extras:
             p = base / f"{b}.json"
             if not p.exists():
                 errors.append(f"{lang}/{eid}: falta {b}.json")
@@ -54,12 +56,16 @@ def main() -> int:
             gz += len(gzip.compress(blob, 9))
             doc = json.loads(blob)
             for ch in doc["chapters"]:
-                if ch["ch"] > canon["books"][b]["chapters"]:
+                if b not in canon["books"]:
+                    pass
+                elif ch["ch"] > canon["books"][b]["chapters"]:
                     errors.append(f"{lang}/{eid}/{b}: capítulo {ch['ch']} fuera de rango")
                 if not ch["verses"]:
                     errors.append(f"{lang}/{eid}/{b}: capítulo {ch['ch']} sin versículos")
+                notes += len(ch.get("notes", []))
                 for v in ch["verses"]:
-                    verses += 1
+                    if b in canon["books"]:
+                        verses += 1
                     if not v.get("t"):
                         errors.append(f"{lang}/{eid}/{b}:{ch['ch']}:{v['v']} sin texto")
                     if "seg" in v:
@@ -85,6 +91,8 @@ def main() -> int:
             errors.append(f"{lang}/{eid}: meta.verses {meta['verses']} != {verses}")
         raw_total += raw
         gz_total += gz
+        if notes != ed["notes"]:
+            errors.append(f"{lang}/{eid}: index.notes {ed['notes']} != {notes}")
         rows.append((lang, eid, len(meta["books"]), verses, notes, segs, headings, raw, gz))
         if segs:
             errors.append(f"{lang}/{eid}: quedan {segs} versículos con seg")
@@ -93,6 +101,30 @@ def main() -> int:
     for lang, eid, nb, v, n, sg, hd, raw, gz in rows:
         print(f"{lang+'/'+eid:14} {nb:4} {v:6} {n:6} {sg:5} {hd:5} {raw/1048576:8.1f} {gz/1048576:7.1f}")
     print(f"{'TOTAL':14} {'':4} {'':6} {'':6} {'':5} {'':5} {raw_total/1048576:8.1f} {gz_total/1048576:7.1f}")
+
+    # edición por defecto por idioma: existe y es la de más palabras por nota
+    print(f"\n{'idioma':8} {'defecto':14} {'notas':>6} {'pal/nota':>9}")
+    for lang, info in sorted(index["languages"].items()):
+        eds = [e for e in index["editions"] if e["lang"] == lang]
+        if not eds:
+            continue
+        default = info.get("defaultEdition")
+        if not default:
+            errors.append(f"{lang}: falta defaultEdition")
+            continue
+        if default not in info["editions"]:
+            errors.append(f"{lang}: defaultEdition {default} no está en editions")
+            continue
+        best = max(
+            eds,
+            key=lambda e: (e.get("noteWords", 0) / e["notes"] if e["notes"] else 0.0,
+                           e["notes"], e["id"]),
+        )
+        if best["id"] != default:
+            errors.append(f"{lang}: defaultEdition {default} != óptima {best['id']}")
+        ed = next(e for e in eds if e["id"] == default)
+        per_note = ed.get("noteWords", 0) / ed["notes"] if ed["notes"] else 0.0
+        print(f"{lang:8} {default:14} {ed['notes']:6} {per_note:9.1f}")
 
     # numeración consecutiva de los días del año
     expected = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",

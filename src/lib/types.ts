@@ -41,10 +41,12 @@ export interface EditionMeta {
   books: number;
   verses: number;
   notes: number;
+  /** Palabras totales de las notas (texto sin HTML). */
+  noteWords?: number;
 }
 
 export interface Index {
-  languages: Record<string, { name: string; editions: string[] }>;
+  languages: Record<string, { name: string; editions: string[]; defaultEdition?: string }>;
   editions: EditionMeta[];
   extras?: Record<string, { chapters: number; in: string[] }>;
 }

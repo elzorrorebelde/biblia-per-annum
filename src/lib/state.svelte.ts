@@ -95,10 +95,10 @@ class Store {
   }
 
   editionFor(lang: string, index: Index | null): string {
-    const available = index?.languages[lang]?.editions ?? [];
+    const info = index?.languages[lang];
     const chosen = this.editionByLang[lang];
-    if (chosen && available.includes(chosen)) return chosen;
-    return available[0] ?? '';
+    if (chosen && info?.editions.includes(chosen)) return chosen;
+    return info?.defaultEdition ?? info?.editions[0] ?? '';
   }
 
   setEdition(lang: string, edition: string): void {

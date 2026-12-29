@@ -173,6 +173,14 @@ def sanitize(el, allowed: set[str], cur_book: str, cur_ch: int,
     return text
 
 
+TAG_RE = re.compile(r"<[^>]+>")
+
+
+def note_words(html: str) -> int:
+    """Palabras del texto de una nota, sin etiquetas HTML."""
+    return len(TAG_RE.sub("", html or "").split())
+
+
 def make_ref(href: str, cur_book: str, cur_ch: int) -> str | None:
     """Convierte href de EPUB a referencia canónica 'book:ch[:v]'."""
     m = SAME_FILE_REF_RE.match(href)
@@ -600,12 +608,18 @@ def main() -> int:
 
         verse_count = 0
         note_count = 0
+        note_word_count = 0
         extra_verse_count = 0
         for book in info["books"] + info["extra"]:
             doc = json.loads((OUT / lang / edition / f"{book}.json").read_text())
             for ch in doc["chapters"]:
+                for n in ch.get("notes", []):
+                    note_count += 1
+                    note_word_count += note_words(n.get("html", ""))
                 for v in ch["verses"]:
-                    note_count += len(v.get("notes", []))
+                    for n in v.get("notes", []):
+                        note_count += 1
+                        note_word_count += note_words(n.get("html", ""))
                     if book in EXTRA_BOOKS:
                         extra_verse_count += 1
                     else:
@@ -637,6 +651,7 @@ def main() -> int:
             "verses": verse_count,
             "extraVerses": extra_verse_count,
             "notes": note_count,
+            "noteWords": note_word_count,
             "chapters": info["chapters"],
             "names": {b: info["titles"].get(b) for b in info["books"]},
             "versificationDiffs": diffs,
@@ -648,7 +663,7 @@ def main() -> int:
             "title": meta.get("title"), "creator": meta.get("creator"),
             "date": meta.get("date"),
             "books": len(info["books"]), "verses": verse_count,
-            "notes": note_count,
+            "notes": note_count, "noteWords": note_word_count,
         })
         # nombres de libros por idioma (primera edición de cada idioma)
         for b in info["books"]:
@@ -665,6 +680,21 @@ def main() -> int:
                 canon_books[b]["short"][lang] = canon_books[b]["short"].get(lang) or canon_books[b]["names"][lang]
         index["languages"].setdefault(lang, {"name": LANG_NAMES.get(lang, lang), "editions": []})
         index["languages"][lang]["editions"].append(edition)
+
+    # edición por defecto: la de notas más extensas (palabras por nota)
+    for lang_entry in index["languages"].values():
+        candidates = [e for e in index["editions"] if e["id"] in lang_entry["editions"]]
+        if not candidates:
+            continue
+        best = max(
+            candidates,
+            key=lambda e: (
+                e["noteWords"] / e["notes"] if e["notes"] else 0.0,
+                e["notes"],
+                e["id"],
+            ),
+        )
+        lang_entry["defaultEdition"] = best["id"]
 
     # alias y orden en canon
     for b in canon_order:
