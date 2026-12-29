@@ -964,11 +964,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           >
             {#if isRead}{m.reader_unmark_read()}{:else}{m.reader_mark_read()}{/if}
           </button>
-          {#if isRead && nextDay !== null}
-            <button type="button" class="btn ml-auto btn-ghost" onclick={() => setDay(nextDay)}>
-              {m.reader_next_day()}
-            </button>
-          {/if}
           <button
             type="button"
             class="btn btn-ghost"
@@ -979,6 +974,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           >
             {m.reader_back_home()}
           </button>
+          {#if isRead && nextDay !== null}
+            <button type="button" class="btn ml-auto btn-ghost" onclick={() => setDay(nextDay)}>
+              {m.reader_next_day()}
+            </button>
+          {/if}
         </div>
         {#if isRead && day === TOTAL_DAYS}
           <p class="mt-4 text-sm opacity-70">
