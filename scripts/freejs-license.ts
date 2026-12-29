@@ -25,8 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT: string = path.join(ROOT, 'build');
-const LICENSE =
-  '/* @license AGPL-3.0-or-later <https://www.gnu.org/licenses/agpl-3.0.html> */';
+const LICENSE = '/* @license AGPL-3.0-or-later <https://www.gnu.org/licenses/agpl-3.0.html> */';
 
 const walk = (dir: string): string[] => {
   const files: string[] = [];

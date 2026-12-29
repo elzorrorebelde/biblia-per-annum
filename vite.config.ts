@@ -29,7 +29,6 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 // Vacío para dominios propios o para repos <usuario>.github.io.
 const basePath = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 
-
 // Versión de los datos (`static/data/**`): los nombres de caché del cliente la
 // usan para invalidar los textos guardados cuando cambian los JSON. Barato de
 // calcular (ruta + tamaño + mtime) y estable entre builds si nada cambió.
