@@ -25,7 +25,8 @@ let
   bun = "${pkgs.bun}/bin/bun";
   git = "${pkgs.git}/bin/git";
 
-  remedy = pkgs.callPackage ./nix/remedy.nix { };
+  # License header updater, consumed straight from its flake (see devenv.yaml).
+  remedy = inputs.remedy.packages.${pkgs.stdenv.hostPlatform.system}.remedy;
 
   # License headers with remedy (one config per comment style). The execution
   # tracker `.remedy-run` is versioned and shared: all configs declare the same
