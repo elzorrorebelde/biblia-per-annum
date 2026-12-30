@@ -29,9 +29,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import ReaderScale from '#lib/components/ReaderScale.svelte';
   import SiteFooter from '#lib/components/SiteFooter.svelte';
   import SocialMeta from '#lib/components/SocialMeta.svelte';
-  import { loadBook, loadCanon, loadIndex, loadPlan, prefetchEdition } from '#lib/data.ts';
-  import { canPrefetch, requestPersistence } from '#lib/data-cache.ts';
-  import { citation, dateLabelForDay, dayOfYear } from '#lib/format.ts';
+  import { loadBook, loadCanon, loadIndex, loadPlan } from '#lib/data.ts';
+  import { dateLabelForDay, dayOfYear } from '#lib/format.ts';
   import {
     SECTION_KEYS,
     buildReading,
@@ -41,37 +40,38 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   } from '#lib/reading.ts';
   import { store } from '#lib/state.svelte.ts';
   import { readerScaleFactor } from '#lib/reader-scale.ts';
-  import type { BookDoc, Canon, Index, Note, Plan } from '#lib/types.ts';
+  import { layoutNotes } from '#lib/reader/margin-notes.ts';
+  import { schedulePrefetch } from '#lib/reader/prefetch.ts';
+  import {
+    captureScaleAnchor,
+    collectVerseEls,
+    currentAnchorEl,
+    findVerseEl,
+    flash,
+    positionSnapshot as scrollSnapshot,
+    readingScrollMax as scrollMaxFor,
+    restoreScaleAnchor,
+    scrollToEl,
+    scrollToPendingTarget,
+    scrollToSaved
+  } from '#lib/reader/scroll.ts';
+  import { clampDay, dayUrl, initialDay, navKey } from '#lib/reader/navigation.ts';
+  import {
+    buildMarginNotes,
+    headerLine as formatHeaderLine,
+    shortCitation as formatShortCitation
+  } from '#lib/reader/text.ts';
+  import {
+    HEADER_OFFSET,
+    PLAN_FINISHED,
+    TOTAL_DAYS,
+    type HistoryState,
+    type MarginNoteItem,
+    type ReturnTarget,
+    type ScrollTarget
+  } from '#lib/reader/types.ts';
+  import type { BookDoc, Canon, Index, Plan } from '#lib/types.ts';
   import { keepScreenAwake } from '#lib/wakelock.ts';
-
-  interface MarginNoteItem {
-    anchor: string;
-    verse: number;
-    notes: Note[];
-  }
-
-  /** Estado guardado en cada entrada del historial (ver `App.PageState`). */
-  type HistoryState = App.PageState;
-
-  /** Destino de scroll pendiente tras cargar el contenido de un día. */
-  interface ScrollTarget {
-    ref?: string;
-    anchor?: string;
-    offset?: number;
-    flash?: boolean;
-  }
-
-  /** Posición de lectura a la que vuelve el botón «Volver a la lectura». */
-  interface ReturnTarget {
-    day: number;
-    anchor?: string;
-    offset?: number;
-  }
-
-  const HEADER_OFFSET = 92;
-  const TOTAL_DAYS = 365;
-  /** day === 0: se llegó al final del plan (día 366 de un año bisiesto). */
-  const PLAN_FINISHED = 0;
 
   let index = $state<Index | null>(null);
   let canon = $state<Canon | null>(null);
@@ -130,80 +130,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   });
 
   /** Cita con el nombre corto del libro ("II Macabeos 3-4"). */
-  const shortCitation = $derived((prepared: PreparedRef) => {
-    const book = canon?.books[prepared.book];
-    const short = book?.short?.[lang] || book?.names?.[lang] || prepared.book;
-    return citation(short, prepared.ref);
-  });
+  const shortCitation = $derived((prepared: PreparedRef) =>
+    formatShortCitation(canon, prepared, lang)
+  );
 
   /** "domingo, 27 de diciembre 2026: II Macabeos 5-6; Eclesiástico 47; Apocalipsis 18." */
   const headerLine = $derived.by(() => {
     if (day === PLAN_FINISHED || year === null || !canon || !dayObj || !dateLabel) return '';
-    const parts: string[] = [];
-    for (const key of SECTION_KEYS) {
-      for (const ref of dayObj[key]) {
-        const book = canon.books[ref.book];
-        const short = book?.short?.[lang] || book?.names?.[lang] || ref.book;
-        parts.push(citation(short, ref));
-      }
-    }
-    return `${dateLabel} ${year}: ${parts.join('; ')}.`;
+    return formatHeaderLine({ canon, dayObj, dateLabel, year, lang });
   });
 
-  /**
-   * Notas del margen en orden de lectura, para renderizarlas en una columna
-   * aparte (fuera del flujo de los versículos). Así el DOM agrupa todas las
-   * notas y seleccionar texto en una nota no arrastra versículos intercalados
-   * (ni al contrario).
-   */
-  const marginNotes = $derived.by<MarginNoteItem[]>(() => {
-    if (!reading) return [];
-    const items: MarginNoteItem[] = [];
-    for (const key of SECTION_KEYS) {
-      for (const ref of reading[key]) {
-        for (const part of ref.parts) {
-          for (const verse of part.verses) {
-            if (!verse.notes?.length) continue;
-            items.push({
-              anchor: `${ref.book}-${part.ch}-${verse.v}`,
-              verse: verse.v,
-              notes: verse.notes
-            });
-          }
-        }
-      }
-    }
-    return items;
-  });
+  /** Notas del margen en orden de lectura, para renderizarlas en una columna aparte. */
+  const marginNotes = $derived<MarginNoteItem[]>(buildMarginNotes(reading));
 
   // ---------------------------------------------------------- navegación ----
-
-  function initialDay(): number | null {
-    const raw = new URLSearchParams(location.search).get('d');
-    if (!raw) return null;
-    const param = Number(raw);
-    if (Number.isInteger(param) && param >= PLAN_FINISHED && param <= TOTAL_DAYS) return param;
-    return null;
-  }
-
-  function dayUrl(n: number): string {
-    return `${location.pathname}?d=${n}`;
-  }
-
-  /** Posición de lectura actual (versículo ancla + offset en el viewport). */
-  function positionSnapshot(): { anchor?: string; offset?: number } {
-    const scroll = readingScrollY();
-    const el = currentAnchorEl(scroll);
-    if (!el) return {};
-    return {
-      anchor: el.dataset.verse,
-      offset: Math.round(el.getBoundingClientRect().top + window.scrollY - scroll)
-    };
-  }
-
-  function navKey(url: string, state: HistoryState): string {
-    return `${url}|${JSON.stringify(state)}`;
-  }
 
   /** Última navegación propia; sirve para distinguirla de atrás/adelante. */
   let selfNavigationKey = '';
@@ -222,17 +162,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
    * punto exacto donde estaba.
    */
   function setDay(n: number): void {
-    const next = Math.min(TOTAL_DAYS, Math.max(PLAN_FINISHED, n));
+    const next = clampDay(n);
     if (next === day) return;
     store.flush();
     const prev = day;
-    const snapshot = positionSnapshot();
+    const snapshot = scrollSnapshot(mainEl, verseEls);
     skipSaveUntil = performance.now() + 600;
     const currentUrl = `${location.pathname}${location.search}`;
     day = next;
     void (async () => {
       await shallowGoto(currentUrl, { day: prev, ...snapshot }, true);
-      await shallowGoto(dayUrl(next), { day: next });
+      await shallowGoto(dayUrl(location.pathname, next), { day: next });
     })();
   }
 
@@ -315,20 +255,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   let loadToken = 0;
 
-  /**
-   * Descarga en segundo plano la edición activa para leer sin conexión. Se
-   * hace en tiempo ocioso, después de pintar el día, y se calla si el usuario
-   * pidió ahorro de datos o no hay red.
-   */
-  function schedulePrefetch(currentLang: string, currentEdition: string): void {
-    if (!canon || !canPrefetch()) return;
-    requestPersistence();
-    const order = canon.order;
-    const run = () => void prefetchEdition(currentLang, currentEdition, order);
-    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
-    else setTimeout(run, 1500);
-  }
-
   $effect(() => {
     const currentDay = dayObj;
     const currentLang = lang;
@@ -336,6 +262,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     if (!canon || !currentDay || !store.loaded || !currentLang || !currentEdition) return;
 
     const books = booksOfDay(currentDay);
+    const order = canon.order;
     const key = `${currentDay.n}|${currentLang}|${currentEdition}`;
     const token = ++loadToken;
     loading = true;
@@ -350,7 +277,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         docs = Object.fromEntries(pairs);
         loadedKey = key;
         loading = false;
-        schedulePrefetch(currentLang, currentEdition);
+        schedulePrefetch(order, currentLang, currentEdition);
       })
       .catch((err: unknown) => {
         if (token !== loadToken) return;
@@ -369,109 +296,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   let restoreKey = '';
   let loadedKey = $state('');
 
-  function refreshVerseEls(): void {
-    verseEls = Array.from(document.querySelectorAll<HTMLElement>('[data-verse]'));
-  }
-
-  /**
-   * Apila las notas del margen: cada una arranca a la altura de su versículo y,
-   * si se solapan con la anterior, se desplaza hacia abajo. Al estar fuera del
-   * flujo no estiran las filas de texto.
-   */
-  // caché no reactiva de métricas de fuente para alinear líneas base
-  const baselineCache: Record<string, number> = {};
-
-  /** Distancia desde el borde superior del bloque hasta la línea base de su primera línea. */
-  function firstBaseline(el: HTMLElement): number {
-    const cs = getComputedStyle(el);
-    const key = `${cs.fontStyle}|${cs.fontWeight}|${cs.fontSize}|${cs.fontFamily}|${cs.lineHeight}`;
-    const cached = baselineCache[key];
-    if (cached !== undefined) return cached;
-    const ctx = document.createElement('canvas').getContext('2d');
-    if (!ctx) return 0;
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const m = ctx.measureText('Hg');
-    const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent;
-    const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent;
-    const lineHeight = cs.lineHeight === 'normal' ? ascent + descent : parseFloat(cs.lineHeight);
-    const offset = (lineHeight - (ascent + descent)) / 2 + ascent;
-    baselineCache[key] = offset;
-    return offset;
-  }
-
-  function layoutNotes(): void {
-    const rail = document.querySelector<HTMLElement>('.margin-rail');
-    const notes = Array.from(document.querySelectorAll<HTMLElement>('.verse-margin'));
-    const spacer = document.querySelector<HTMLElement>('[data-notes-spacer]');
-    if (spacer) spacer.style.height = '0px';
-    if (!notes.length || !rail) return;
-    if (!window.matchMedia('(min-width: 768px)').matches) {
-      for (const note of notes) note.style.top = '';
-      return;
-    }
-    const railTop = rail.getBoundingClientRect().top + window.scrollY;
-    let lastBottom = -Infinity;
-    for (const note of notes) {
-      const anchorId = note.dataset.noteFor;
-      const anchorEl = anchorId
-        ? document.querySelector<HTMLElement>(`[data-verse="${anchorId}"]`)
-        : null;
-      if (!anchorEl) continue;
-      const wrap = note.querySelector<HTMLElement>('.note-wrap');
-      const clip = note.querySelector<HTMLElement>('.note-clip');
-      const isOpen = wrap?.classList.contains('is-open') ?? false;
-      if (wrap && clip && !isOpen) {
-        wrap.dataset.overflow = clip.scrollHeight > clip.clientHeight + 2 ? '1' : '';
-      }
-      note.classList.toggle('has-overflow', wrap?.dataset.overflow === '1');
-      note.style.top = '';
-      const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
-      const gap = 10;
-      const anchored = lastBottom + gap <= anchorTop - 2;
-      let top = anchored ? anchorTop - 2 : lastBottom + gap;
-      note.style.top = `${Math.round(top - railTop)}px`;
-      if (anchored) {
-        // alinear la línea base de la primera línea de la nota con la del versículo
-        const noteText = note.querySelector<HTMLElement>('.note');
-        if (noteText) {
-          const noteBaseline =
-            noteText.getBoundingClientRect().top + window.scrollY + firstBaseline(noteText);
-          const verseBaseline = anchorTop + firstBaseline(anchorEl);
-          top += verseBaseline - noteBaseline;
-          note.style.top = `${Math.round(top - railTop)}px`;
-        }
-      }
-      lastBottom = top + note.offsetHeight;
-    }
-    if (spacer) {
-      const footer = document.querySelector<HTMLElement>('[data-reading-footer]');
-      const footerTop = footer
-        ? footer.getBoundingClientRect().top + window.scrollY
-        : document.documentElement.scrollHeight;
-      spacer.style.height = `${Math.max(0, Math.ceil(lastBottom + 28 - footerTop))}px`;
-    }
-  }
-
   /**
    * Scroll máximo del contenido de lectura: la posición en la que los botones
    * del final (marcar/desmarcar y regresar) quedan a la vista. Lo que quede
    * debajo (el pie del sitio) no cuenta ni para el progreso ni para la posición.
    */
-  function readingScrollMax(): number {
-    const footer = mainEl?.querySelector<HTMLElement>('[data-reading-footer]');
-    const end = footer ?? mainEl?.lastElementChild ?? mainEl;
-    if (!end) return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const endBottom = end.getBoundingClientRect().bottom + window.scrollY;
-    return Math.max(1, Math.round(endBottom - window.innerHeight));
-  }
-
-  /** Scroll efectivo de lectura: descarta lo que se pase del final del contenido. */
-  function readingScrollY(): number {
-    return Math.min(window.scrollY, readingScrollMax());
-  }
-
   function updateScroll(): void {
-    const max = readingScrollMax();
+    const max = scrollMaxFor(mainEl);
     const y = window.scrollY;
     // Al final del contenido scrollY puede quedar unas fracciones/px por debajo
     // de max (redondeos del navegador): lo tratamos como 100 % para que la barra
@@ -492,7 +323,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
     // Si el scroll se pasa del final de la lectura, se guarda el tope.
     const readingY = Math.min(y, max);
-    const anchorEl = currentAnchorEl(readingY);
+    const anchorEl = currentAnchorEl(verseEls, readingY);
     store.setScroll(day, {
       anchor: anchorEl?.dataset.verse,
       offset: anchorEl
@@ -502,85 +333,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     });
   }
 
-  /**
-   * Último versículo cuyo borde superior ya pasó el encabezado a ese scroll, o
-   * `null` si todavía no ha empezado ninguno (estamos en la cabecera de la
-   * lectura: título, cita, argumento del capítulo…).
-   *
-   * El límite es la altura real del encabezado fijo (no una constante): si se
-   * usa un valor fijo, un versículo que queda tapado a medias por la barra no
-   * cuenta como «ya empezado» y el lector pierde su ancla al cambiar el texto
-   * de tamaño.
-   */
-  /**
-   * Tolerancia (px) para dar por «empezado» un versículo justo bajo la barra.
-   * El encabezado mide fracciones de píxel y el scroll es entero: tras
-   * recolocar un versículo bajo la barra su borde puede quedar unas décimas
-   * por encima del límite y perder el ancla en el siguiente ajuste.
-   */
-  const ANCHOR_SLOP = 2;
-
-  function anchorElAtTop(scroll: number): HTMLElement | null {
-    if (!verseEls.length) return null;
-    let lo = 0;
-    let hi = verseEls.length - 1;
-    let best: HTMLElement | null = null;
-    const limit = scroll + headerBottom() + ANCHOR_SLOP;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      const docTop = verseEls[mid].getBoundingClientRect().top + window.scrollY;
-      if (docTop <= limit) {
-        best = verseEls[mid];
-        lo = mid + 1;
-      } else {
-        hi = mid - 1;
-      }
-    }
-    return best;
-  }
-
-  /** Último versículo cuyo borde superior ya pasó el encabezado a ese scroll. */
-  function currentAnchorEl(scroll: number): HTMLElement | undefined {
-    return anchorElAtTop(scroll) ?? verseEls[0];
-  }
-
-  /** Busca un versículo por su `data-verse` («libro-capítulo-versículo»). */
-  function verseByAnchor(anchor: string | undefined): HTMLElement | null {
-    if (!anchor) return null;
-    return (
-      verseEls.find((node) => node.dataset.verse === anchor) ??
-      document.querySelector<HTMLElement>(`[data-verse="${anchor}"]`)
-    );
-  }
-
-  /** Altura real del encabezado fijo (varía según el ancho de la ventana). */
-  function headerBottom(): number {
-    const header = document.querySelector<HTMLElement>('header');
-    return header ? Math.round(header.getBoundingClientRect().bottom) : HEADER_OFFSET;
-  }
-
   /** Parada del deslizador en vista previa (null = usar la persistida). */
   let scalePreview = $state<number | null>(null);
   const scaleStep = $derived(scalePreview ?? store.readerScaleIndex);
   const scaleFactor = $derived(readerScaleFactor(scaleStep));
 
   /**
-   * Cambia el tamaño de texto manteniendo la lectura en su sitio.
-   *
-   * - Si ya hay un versículo empezado (el que encabeza la zona visible, aunque
-   *   el encabezado lo tape a medias) se recoloca para que empiece justo bajo
-   *   el encabezado.
-   * - Si todavía no ha empezado ninguno (estamos en la cabecera de la lectura o
-   *   en el resumen previo al primer versículo) se conserva la posición en
-   *   pantalla de ese primer versículo: el texto que crece por encima no debe
-   *   empujarlo fuera de la vista ni dejar sólo el resumen en pantalla.
+   * Cambia el tamaño de texto manteniendo la lectura en su sitio (ver
+   * `captureScaleAnchor`/`restoreScaleAnchor`).
    */
   function setReaderScale(next: number, commit: boolean): void {
-    const passed = anchorElAtTop(window.scrollY);
-    const anchorEl = passed ?? verseEls[0] ?? null;
-    const anchor = anchorEl?.dataset.verse;
-    const keepOffset =
-      passed || !anchorEl ? null : Math.round(anchorEl.getBoundingClientRect().top);
+    const captured = captureScaleAnchor(verseEls);
     if (commit) {
       scalePreview = null;
       store.setReaderScale(next);
@@ -588,13 +351,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       scalePreview = next;
     }
     requestAnimationFrame(() => {
-      window.dispatchEvent(new Event('notes:layout'));
-      const el = verseByAnchor(anchor);
-      if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      const target = keepOffset !== null ? top - keepOffset : top - headerBottom();
       skipSaveUntil = performance.now() + 150;
-      window.scrollTo({ top: Math.max(0, Math.round(target)) });
+      restoreScaleAnchor(captured, verseEls);
     });
   }
 
@@ -606,65 +364,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     });
   }
 
-  function findVerseEl(ref: string): HTMLElement | null {
-    const [book, ch, verse] = ref.split(':');
-    const selector = verse
-      ? `[data-verse="${book}-${ch}-${verse}"]`
-      : `[data-verse^="${book}-${ch}-"]`;
-    return document.querySelector<HTMLElement>(selector);
-  }
-
-  function scrollToEl(el: HTMLElement): void {
-    skipSaveUntil = performance.now() + 150;
-    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-    window.scrollTo({ top: Math.max(0, top) });
-  }
-
-  function flash(el: HTMLElement): void {
-    el.classList.remove('verse-flash');
-    void el.offsetWidth;
-    el.classList.add('verse-flash');
-    setTimeout(() => el.classList.remove('verse-flash'), 1600);
-  }
-
   function restoreScroll(n: number): void {
     layoutNotes();
-    refreshVerseEls();
+    verseEls = collectVerseEls();
     skipSaveUntil = performance.now() + 150;
 
     if (pendingTarget) {
       const target = pendingTarget;
       pendingTarget = null;
-      const el = target.ref
-        ? findVerseEl(target.ref)
-        : target.anchor
-          ? (verseEls.find((node) => node.dataset.verse === target.anchor) ??
-            document.querySelector<HTMLElement>(`[data-verse="${target.anchor}"]`))
-          : null;
-      if (el) {
-        const offset = target.offset ?? HEADER_OFFSET;
-        window.scrollTo({
-          top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset))
-        });
-        if (target.flash) flash(el);
-        return;
-      }
+      if (scrollToPendingTarget(target, verseEls)) return;
     }
 
-    const pos = store.getScroll(n);
-    if (pos?.anchor) {
-      const el = verseEls.find((node) => node.dataset.verse === pos.anchor);
-      if (el) {
-        const offset = pos.offset ?? -HEADER_OFFSET;
-        const top = el.getBoundingClientRect().top + window.scrollY - offset;
-        window.scrollTo({ top: Math.max(0, Math.min(Math.round(top), readingScrollMax())) });
-        return;
-      }
-    }
-    if (pos) {
-      window.scrollTo({ top: Math.round(pos.ratio * readingScrollMax()) });
-      return;
-    }
+    if (scrollToSaved(store.getScroll(n), verseEls, scrollMaxFor(mainEl))) return;
     window.scrollTo({ top: 0 });
   }
 
@@ -693,13 +404,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   /** Salta a una referencia cruzada recordando la posición desde la que se salta. */
   async function jumpToRef(ref: string): Promise<void> {
-    const snapshot = positionSnapshot();
+    const snapshot = scrollSnapshot(mainEl, verseEls);
     const targetEl = findVerseEl(ref);
     if (targetEl) {
       returnTarget = { day, ...snapshot };
       const url = `${location.pathname}${location.search}`;
       await shallowGoto(url, { day, ...snapshot }, true);
       await shallowGoto(url, { day, anchor: targetEl.dataset.verse, offset: HEADER_OFFSET }, false);
+      skipSaveUntil = performance.now() + 150;
       scrollToEl(targetEl);
       flash(targetEl);
       return;
@@ -773,7 +485,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   onMount(async () => {
     store.init();
-    const requestedDay = initialDay();
+    const requestedDay = initialDay(location.search);
     try {
       const [idx, cn, pl] = await Promise.all([loadIndex(), loadCanon(), loadPlan()]);
       index = idx;

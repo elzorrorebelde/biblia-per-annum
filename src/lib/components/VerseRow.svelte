@@ -17,7 +17,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
-  import type { Verse, VerseMark } from '#lib/types.ts';
+  import type { Verse } from '#lib/types.ts';
+  import { flashMarginNote, splitMarks } from '#lib/verse.ts';
 
   let { verse, book, ch }: { verse: Verse; book: string; ch: number } = $props();
 
@@ -25,38 +26,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   const anchor = $derived(`${book}-${ch}-${verse.v}`);
 
-  interface Piece {
-    text?: string;
-    mark?: { n: string; index: number };
-  }
-
-  /** Trocea el texto del versículo por las marcas de nota (offsets de `Verse.t`). */
-  function splitMarks(text: string, marks: VerseMark[]): Piece[] {
-    const pieces: Piece[] = [];
-    let pos = 0;
-    marks.forEach((mark, index) => {
-      const at = Math.max(pos, Math.min(text.length, mark.i));
-      if (at > pos) pieces.push({ text: text.slice(pos, at) });
-      pieces.push({ mark: { n: mark.n, index } });
-      pos = at;
-    });
-    if (pos < text.length) pieces.push({ text: text.slice(pos) });
-    return pieces;
-  }
-
   const pieces = $derived(splitMarks(verse.t, verse.marks ?? []));
 
   /** Resalta en el margen la nota correspondiente a la marca pulsada. */
   function flashNote(n: string, index: number): void {
-    const aside = document.querySelector<HTMLElement>(`.verse-margin[data-note-for="${anchor}"]`);
-    if (!aside) return;
-    const notes = Array.from(aside.querySelectorAll<HTMLElement>('.note'));
-    const target = notes.find((el) => el.dataset.noteN === n) ?? notes[index] ?? notes[0] ?? null;
-    if (!target) return;
-    target.classList.remove('note-flash');
-    void target.offsetWidth;
-    target.classList.add('note-flash');
-    setTimeout(() => target.classList.remove('note-flash'), 1500);
+    flashMarginNote(anchor, n, index);
   }
   const notes = $derived(verse.notes ?? []);
   const hasNotes = $derived(notes.length > 0);
