@@ -116,8 +116,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   const nextDay = $derived.by(() => {
     if (day >= TOTAL_DAYS) return null;
     // Con historial conocido (todayDay != null), el día siguiente sólo está
-    // disponible si el día actual está marcado como leído o es pasado.
-    if (todayDay !== null && day >= todayDay && !store.isRead(day)) return null;
+    // disponible si el día actual está marcado como leído y es pasado.
+    if (todayDay !== null && day >= todayDay) return null;
     return day + 1;
   });
 
