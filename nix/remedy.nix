@@ -19,13 +19,13 @@
 
 buildGoModule {
   pname = "remedy";
-  version = "1.1";
+  version = "1.3";
 
   src = fetchFromGitHub {
     owner = "elzorrorebelde";
     repo = "remedy";
-    rev = "b7e46e80674358255f79bb4a33df10db8383c304";
-    hash = "sha256-lhT7LgcImCqMsI44zU5qbCogtW73k4HmIH1cQIHCuAA=";
+    rev = "5140d3dc9a839d5c4d9fbcc95135e97966db7d61";
+    hash = "sha256-X8H3T6H6EUvPeguAIPLT2LVdrziljDBIRK1v0kq1GB0=";
   };
 
   vendorHash = "sha256-5Xakc3ou2xJWQKzpgHkv5xTihRtU+9pFD+Afbjoeiks=";
