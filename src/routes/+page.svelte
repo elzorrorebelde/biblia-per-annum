@@ -27,7 +27,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   import YearGrid from '#lib/components/YearGrid.svelte';
   import { createBackup } from '#lib/backup.ts';
   import { m } from '#lib/paraglide/messages';
-  import { currentStreak, currentYear, dayOfYear, longestStreak } from '#lib/streak.svelte.ts';
+  import {
+    currentStreak,
+    currentYear,
+    dayOfYear,
+    finalStreak,
+    longestStreak,
+    MAP_START_YEAR
+  } from '#lib/streak.svelte.ts';
+  import { SvelteSet } from 'svelte/reactivity';
   import { store } from '#lib/state.svelte.ts';
 
   const TOTAL_DAYS = 365;
@@ -40,22 +48,45 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   /** El plan tiene 365 días; en año bisiesto el 366 muestra el fin de plan. */
   const todayPlanDay = $derived(todayDoy > TOTAL_DAYS ? null : todayDoy);
 
+  /** Días leídos del año en curso: base de la racha, el récord y el progreso. */
+  const currentRead = $derived(store.readDaysFor(currentYear));
+
+  /** Todos los años del mapa (desde 2026), en orden ascendente. */
   const years = $derived.by(() => {
-    return [
-      { year: currentYear, days: TOTAL_DAYS, today: today?.doy ?? null, read: store.readDays }
-    ];
+    const list = Object.keys(store.readDaysByYear).map(Number);
+    for (let year = MAP_START_YEAR; year <= currentYear; year++) {
+      if (!list.includes(year)) list.push(year);
+    }
+    if (!list.includes(currentYear)) list.push(currentYear);
+    return list
+      .sort((a, b) => a - b)
+      .map((year) => {
+        const read = store.readDaysFor(year);
+        return {
+          year,
+          days: TOTAL_DAYS,
+          today: year === currentYear ? (today?.doy ?? null) : null,
+          read: new SvelteSet(read),
+          closed: year < currentYear,
+          readCount: read.length,
+          best: longestStreak(read),
+          finalStreak: finalStreak(read, TOTAL_DAYS)
+        };
+      });
   });
 
-  const done = $derived(store.readDays.length);
-  const streak = $derived(today ? currentStreak(store.readDays, today.doy) : 0);
-  const best = $derived(longestStreak(store.readDays));
+  const done = $derived(currentRead.length);
+  const streak = $derived(today ? currentStreak(currentRead, today.doy) : 0);
+  const best = $derived(longestStreak(currentRead));
 
   function goToReadings(): void {
     // eslint-disable-next-line svelte/no-navigation-without-resolve -- appHref ya devuelve la ruta localizada
     void goto(appHref('/b', getLocale()));
   }
 
-  function pickDay(_year: number, day: number): void {
+  function pickDay(year: number, day: number): void {
+    // Los años cerrados son histórico no navegable.
+    if (year !== currentYear) return;
     // eslint-disable-next-line svelte/no-navigation-without-resolve -- appHref ya devuelve la ruta localizada
     void goto(`${appHref('/b', getLocale())}?d=${day}`);
   }
@@ -66,7 +97,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   function downloadBackup(): void {
-    const backup = createBackup(store.readDays, getLocale(), store.editionByLang);
+    const backup = createBackup(store.readDaysByYear, getLocale(), store.editionByLang);
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');

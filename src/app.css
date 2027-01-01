@@ -508,11 +508,47 @@ h6 {
   flex: none;
 }
 
+.year-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
 .year-label {
   font-size: 0.72rem;
   font-weight: 650;
   letter-spacing: 0.08em;
   opacity: 0.55;
+}
+
+/* Estadísticas del año cerrado, en línea junto al rótulo. */
+.year-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  opacity: 0.55;
+}
+
+.year-stats > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.year-stats > div + div::before {
+  content: '·';
+  margin-right: 0.4rem;
+  opacity: 0.6;
+}
+
+.year-stats dt,
+.year-stats dd {
+  margin: 0;
+}
+
+.year-stats dd {
+  font-weight: 650;
 }
 
 /* 1 cuadro por día; 53 columnas (semanas) x 7 filas (días de la semana).
@@ -532,10 +568,14 @@ h6 {
   padding: 0;
   border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
   background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+}
+
+/* Sólo los cuadros del año en curso son interactivos. */
+.year-cell:not(.year-past) {
   cursor: pointer;
 }
 
-.year-cell:hover {
+.year-cell:not(.year-past):hover {
   outline: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
   outline-offset: 1px;
 }
@@ -548,6 +588,25 @@ h6 {
 .year-missed {
   /* día no leído: el más pálido de todos — vacío, sólo un borde apenas visible */
   background: transparent;
+  border-color: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+}
+
+/* Año cerrado: histórico atenuado y sin interacción. */
+.year-past {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.year-closed {
+  /* día no leído de un año cerrado: tachado con una diagonal */
+  background-color: transparent;
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.6px),
+    color-mix(in oklab, var(--color-base-content) 30%, transparent) calc(50% - 0.6px),
+    color-mix(in oklab, var(--color-base-content) 30%, transparent) calc(50% + 0.6px),
+    transparent calc(50% + 0.6px)
+  );
   border-color: color-mix(in oklab, var(--color-base-content) 6%, transparent);
 }
 

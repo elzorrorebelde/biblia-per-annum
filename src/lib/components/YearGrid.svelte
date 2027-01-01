@@ -18,19 +18,42 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
-  import { squareFor } from '#lib/streak.svelte.ts';
+  import { closedSquareFor, squareFor } from '#lib/streak.svelte.ts';
 
   let {
     years,
     onPick
   }: {
-    years: { year: number; days: number; today: number | null; read: number[] }[];
+    years: {
+      year: number;
+      days: number;
+      today: number | null;
+      read: ReadonlySet<number>;
+      closed: boolean;
+      readCount: number;
+      best: number;
+      finalStreak: number;
+    }[];
     onPick: (year: number, day: number) => void;
   } = $props();
 
-  function stateClass(day: number, today: number | null, read: number[]): string {
+  function stateClass(day: number, today: number | null, read: ReadonlySet<number>): string {
     const state = today === null ? 'pending' : squareFor(day, today, read);
     return `year-cell year-${state}`;
+  }
+
+  /** Año cerrado: leído en verde atenuado; no leído, tachado con diagonal. */
+  function closedClass(day: number, read: ReadonlySet<number>): string {
+    const state = closedSquareFor(day, read);
+    return `year-cell year-${state} year-past`;
+  }
+
+  /** Porcentaje legible (redondeado) de días leídos sobre los del año. */
+  function percentOf(done: number, total: number): string {
+    return new Intl.NumberFormat(getLocale(), {
+      style: 'percent',
+      maximumFractionDigits: 0
+    }).format(total > 0 ? done / total : 0);
   }
 
   function titleFor(year: number, day: number): string {
@@ -95,16 +118,43 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 >
   {#each years as y (y.year)}
     <div class="year-grid">
-      <p class="year-label">{y.year}</p>
+      <div class="year-head">
+        <p class="year-label">{y.year}</p>
+        {#if y.closed}
+          <dl class="year-stats">
+            <div>
+              <dt>{m.dashboard_stat_done()}</dt>
+              <dd>{y.readCount}/{y.days} ({percentOf(y.readCount, y.days)})</dd>
+            </div>
+            <div>
+              <dt>{m.dashboard_stat_record()}</dt>
+              <dd>{y.best}</dd>
+            </div>
+            <div>
+              <dt>{m.dashboard_year_final_streak()}</dt>
+              <dd>{y.finalStreak}</dd>
+            </div>
+          </dl>
+        {/if}
+      </div>
       <div class="year-cells">
         {#each Array.from({ length: y.days }, (_, i) => i + 1) as day (day)}
-          <button
-            type="button"
-            class={stateClass(day, y.today, y.read)}
-            title={titleFor(y.year, day)}
-            aria-label={m.picker_day_aria({ day, date: String(y.year), read: '' })}
-            onclick={() => onPick(y.year, day)}
-          ></button>
+          {#if y.closed}
+            <span
+              class={closedClass(day, y.read)}
+              title={titleFor(y.year, day)}
+              aria-label={m.picker_day_aria({ day, date: String(y.year), read: '' })}
+              role="img"
+            ></span>
+          {:else}
+            <button
+              type="button"
+              class={stateClass(day, y.today, y.read)}
+              title={titleFor(y.year, day)}
+              aria-label={m.picker_day_aria({ day, date: String(y.year), read: '' })}
+              onclick={() => onPick(y.year, day)}
+            ></button>
+          {/if}
         {/each}
       </div>
     </div>

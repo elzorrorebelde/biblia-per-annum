@@ -16,8 +16,9 @@
  */
 
 import { browser } from '$app/env';
-import { SvelteSet } from 'svelte/reactivity';
+import { mergeByYear, migrateLegacy, sanitizeByYear, type ReadDaysByYear } from './read-days';
 import { clampScaleIndex, DEFAULT_SCALE_INDEX } from './reader-scale';
+import { currentYear } from './streak.svelte';
 import { isTheme, type ThemeChoice } from './theme';
 import type { Index } from './types';
 
@@ -31,6 +32,9 @@ export interface ScrollPos {
 interface Stored {
   lang?: string;
   editionByLang?: Record<string, string>;
+  /** Días leídos por año (clave = año). */
+  readDaysByYear?: Record<string, number[]>;
+  /** Formato anterior (lista plana sin año): sólo se lee para migrarlo. */
   readDays?: number[];
   scroll?: Record<number, ScrollPos>;
   /** Parada del deslizador de tamaño de texto del lector (índice de READER_SCALES). */
@@ -59,7 +63,7 @@ function readStore(): Stored {
 class Store {
   lang = $state('es');
   editionByLang = $state<Record<string, string>>({});
-  readDays = $state<number[]>([]);
+  readDaysByYear = $state<ReadDaysByYear>({});
   readerScaleIndex = $state(DEFAULT_SCALE_INDEX);
   theme = $state<ThemeChoice>(null);
   loaded = $state(false);
@@ -72,11 +76,19 @@ class Store {
     const stored = readStore();
     if (stored.lang) this.lang = stored.lang;
     if (stored.editionByLang) this.editionByLang = stored.editionByLang;
-    if (stored.readDays) this.readDays = stored.readDays.filter((n) => Number.isInteger(n));
+    let migrated = false;
+    if (stored.readDaysByYear !== undefined) {
+      this.readDaysByYear = sanitizeByYear(stored.readDaysByYear);
+    } else if (stored.readDays !== undefined) {
+      // Datos del formato anterior (sin año): se asignan al año anterior.
+      this.readDaysByYear = migrateLegacy(stored.readDays);
+      migrated = true;
+    }
     this.readerScaleIndex = clampScaleIndex(stored.readerScaleIndex);
     this.theme = isTheme(stored.theme) ? stored.theme : null;
     this.scroll = stored.scroll ?? {};
     this.loaded = true;
+    if (migrated) this.persist();
   }
 
   /** Ajusta idioma/traducciones guardados a lo que existe en el índice. */
@@ -132,36 +144,46 @@ class Store {
     this.persist();
   }
 
-  isRead(n: number): boolean {
-    return this.readDays.includes(n);
+  /** Días leídos de un año (vacío si ese año no tiene nada marcado). */
+  readDaysFor(year: number): number[] {
+    return this.readDaysByYear[year] ?? [];
   }
 
-  readCount(): number {
-    return this.readDays.length;
+  isRead(n: number, year = currentYear): boolean {
+    return this.readDaysByYear[year]?.includes(n) ?? false;
   }
 
-  toggleRead(n: number): void {
-    this.readDays = this.isRead(n)
-      ? this.readDays.filter((d) => d !== n)
-      : [...this.readDays, n].sort((a, b) => a - b);
+  readCount(year = currentYear): number {
+    return this.readDaysByYear[year]?.length ?? 0;
+  }
+
+  /** Total de días leídos sumando todos los años. */
+  totalRead(): number {
+    let total = 0;
+    for (const days of Object.values(this.readDaysByYear)) total += days.length;
+    return total;
+  }
+
+  toggleRead(n: number, year = currentYear): void {
+    const days = this.readDaysFor(year);
+    const next = this.isRead(n, year)
+      ? days.filter((d) => d !== n)
+      : [...days, n].sort((a, b) => a - b);
+    this.readDaysByYear = { ...this.readDaysByYear, [year]: next };
     this.persist();
   }
 
   /**
    * Fusiona un respaldo validado con el estado del dispositivo: unión de días
-   * leídos y las traducciones importadas sólo llenan idiomas que el
+   * leídos por año y las traducciones importadas sólo llenan idiomas que el
    * dispositivo no tiene. Devuelve cuántos días se añadieron.
    */
-  importData(data: { readDays: number[]; editionByLang?: Record<string, string> }): number {
-    const set = new SvelteSet(this.readDays);
-    let added = 0;
-    for (const d of data.readDays) {
-      if (!set.has(d)) {
-        set.add(d);
-        added += 1;
-      }
-    }
-    this.readDays = [...set].sort((a, b) => a - b);
+  importData(data: {
+    readDaysByYear: ReadDaysByYear;
+    editionByLang?: Record<string, string>;
+  }): number {
+    const { merged, added } = mergeByYear(this.readDaysByYear, data.readDaysByYear);
+    this.readDaysByYear = merged;
     const editions: Record<string, string> = {};
     for (const [lang, edition] of Object.entries(data.editionByLang ?? {})) {
       editions[lang] = edition;
@@ -211,7 +233,7 @@ class Store {
     const payload: Stored = {
       lang: this.lang,
       editionByLang: this.editionByLang,
-      readDays: this.readDays,
+      readDaysByYear: this.readDaysByYear,
       scroll: this.scroll,
       readerScaleIndex: this.readerScaleIndex,
       theme: this.theme ?? undefined

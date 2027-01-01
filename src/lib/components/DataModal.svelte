@@ -58,6 +58,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     if (error.includes('objeto JSON')) return m.err_not_object();
     if (error.includes('campo «app»')) return m.err_not_backup();
     if (error.includes('version»')) return m.err_bad_version();
+    if (error.includes('readDaysByYear», el objeto')) return m.err_missing_readDaysByYear();
+    if (error.includes('«readDaysByYear» contiene')) {
+      const match = /contiene (\d+)/.exec(error);
+      return m.err_bad_readDaysByYear({ count: match?.[1] ?? '?' });
+    }
     if (error.includes('readDays», la lista')) return m.err_missing_readDays();
     if (error.includes('enteros entre 1 y 365')) {
       const match = /contiene (\d+)/.exec(error);
@@ -141,8 +146,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         <div class="mt-4 alert text-sm alert-success">
           <span>
             {addedDays === 1
-              ? m.import_done_one({ total: store.readDays.length })
-              : m.import_done_many({ added: addedDays, total: store.readDays.length })}
+              ? m.import_done_one({ total: store.totalRead() })
+              : m.import_done_many({ added: addedDays, total: store.totalRead() })}
           </span>
         </div>
       {/if}

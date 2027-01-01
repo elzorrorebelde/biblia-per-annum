@@ -201,12 +201,22 @@ Notas de los datos:
   cambian al día del plan que contiene la cita.
 
 Persistencia en `localStorage` bajo `bible-a-year:v1`:
-`{ lang, editionByLang, readDays, scroll }`.
+`{ lang, editionByLang, readDaysByYear, scroll }`, donde `readDaysByYear` es un
+objeto `año → [días leídos]` (el formato anterior, `readDays` sin año, se migra
+al año anterior en la primera carga).
+
+Cada año tiene su propia racha y su propio mapa en el dashboard: la racha actual
+y el récord son siempre los del año en curso, y el mapa muestra todos los años
+desde 2026 (el año en curso, siempre a la derecha). Los años cerrados son
+histórico no interactivo: los días leídos se ven atenuados y los no leídos llevan
+una diagonal.
 
 En el dashboard (`/`) un menú de cajón (hamburguesa, arriba a la izquierda) permite
 exportar los datos del dispositivo a JSON y combinar un respaldo importado con los
-datos locales (unión de días; las traducciones importadas sólo llenan idiomas que el
-dispositivo no tiene).
+datos locales (unión de días por año; las traducciones importadas sólo llenan
+idiomas que el dispositivo no tiene). El respaldo es `version: 2` con
+`readDaysByYear`; los archivos `version: 1` (con `readDays`) se siguen importando
+y se asignan al año anterior.
 
 ## Internacionalización
 

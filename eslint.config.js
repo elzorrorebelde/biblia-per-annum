@@ -83,7 +83,7 @@ export default defineConfig(
             '^drawer-overlay$',
             '^modal-open$',
             '^ref$',
-            '^(reading-section|section-label|reading-row|col-text|ref-citation|chapter-mark|chapter-arg|verse-row|verse|verse-num|verse-text|verse-mark|note-flash|year-scroller|year-grid|year-label|year-cells|year-cell|year-done|year-missed|year-today|year-pending|unmark-overlay|unmark-dialog|verse-heading|verse-margin|verse-flash|note-toggle|note-inline|note-open|note-wrap|is-open|note-clip|note-more|note-src|note|has-overflow|day-cell|day-read|day-current|margin-rail|return-chip|edition-picker|edition-menu|edition-group-label|edition-option|is-active)$',
+            '^(reading-section|section-label|reading-row|col-text|ref-citation|chapter-mark|chapter-arg|verse-row|verse|verse-num|verse-text|verse-mark|note-flash|year-scroller|year-grid|year-head|year-label|year-stats|year-cells|year-cell|year-done|year-missed|year-today|year-pending|year-past|year-closed|unmark-overlay|unmark-dialog|verse-heading|verse-margin|verse-flash|note-toggle|note-inline|note-open|note-wrap|is-open|note-clip|note-more|note-src|note|has-overflow|day-cell|day-read|day-current|margin-rail|return-chip|edition-picker|edition-menu|edition-group-label|edition-option|is-active)$',
             '^(reader-scale|reader-scale-panel|reader-scale-title|reader-scale-row|reader-scale-edge|reader-scale-edge-sm|reader-scale-edge-lg|reader-scale-range|reader-scale-fab)$',
             '^about-band$'
           ]

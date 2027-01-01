@@ -16,14 +16,18 @@
  */
 
 import { getLocale } from '#lib/paraglide/runtime';
+import { isValidDay, migrateLegacy, sanitizeByYear, type ReadDaysByYear } from '#lib/read-days.ts';
+
+/** Versión que se exporta; la 1 (sin año) se sigue aceptando al importar. */
+const CURRENT_VERSION = 2;
 
 /** Forma del archivo JSON que se exporta e importa entre dispositivos. */
 export interface BackupFile {
   app: 'bible-a-year';
   version: number;
   exportedAt: string;
-  /** Días del plan (1-365) marcados como leídos. */
-  readDays: number[];
+  /** Días del plan (1-365) marcados como leídos, por año. */
+  readDaysByYear: ReadDaysByYear;
   /** Idioma activo al exportar (informativo). */
   lang?: string;
   /** Traducción elegida por idioma (informativo). */
@@ -34,19 +38,35 @@ export type ValidateResult = { ok: true; data: BackupFile } | { ok: false; error
 
 /** Construye el objeto de respaldo a partir del estado del dispositivo. */
 export function createBackup(
-  readDays: number[],
+  readDaysByYear: ReadDaysByYear,
   lang: string,
   editionByLang: Record<string, string>
 ): BackupFile {
+  const byYear: ReadDaysByYear = {};
+  for (const [key, days] of Object.entries(readDaysByYear)) {
+    byYear[Number(key)] = [...days].sort((a, b) => a - b);
+  }
   const backup: BackupFile = {
     app: 'bible-a-year',
-    version: 1,
+    version: CURRENT_VERSION,
     exportedAt: new Date().toISOString(),
-    readDays: [...readDays].sort((a, b) => a - b)
+    readDaysByYear: byYear
   };
   if (lang) backup.lang = lang;
   if (Object.keys(editionByLang).length > 0) backup.editionByLang = { ...editionByLang };
   return backup;
+}
+
+/** Cuenta los valores que no son días del plan (1-365). */
+function countBadDays(values: unknown[]): number {
+  return values.filter((d) => !isValidDay(d)).length;
+}
+
+/** Cuenta las entradas de año inválidas (clave de 4 cifras y lista de días 1-365). */
+function countBadYears(raw: Record<string, unknown>): number {
+  return Object.entries(raw).filter(
+    ([year, days]) => !/^\d{4}$/.test(year) || !Array.isArray(days) || countBadDays(days) > 0
+  ).length;
 }
 
 /**
@@ -70,20 +90,40 @@ export function validateBackup(raw: string): ValidateResult {
   if (obj['app'] !== 'bible-a-year') {
     errors.push('Este archivo no es un respaldo de Biblia en 1 año (falta el campo «app»).');
   }
-  if (obj['version'] !== 1) {
-    errors.push('Versión de respaldo no compatible (se esperaba «version»: 1).');
+  if (obj['version'] !== 1 && obj['version'] !== 2) {
+    errors.push('Versión de respaldo no compatible (se esperaba «version»: 1 o 2).');
   }
-  const readDays: unknown[] = Array.isArray(obj['readDays']) ? (obj['readDays'] as unknown[]) : [];
-  if (!Array.isArray(readDays)) {
-    errors.push('Falta «readDays», la lista de días leídos.');
-  } else {
-    const bad = readDays.filter(
-      (d) => !Number.isInteger(d) || (d as number) < 1 || (d as number) > 365
-    ).length;
-    if (bad > 0) {
+  let readDaysByYear: ReadDaysByYear = {};
+  if (obj['version'] === 1) {
+    const readDays = obj['readDays'];
+    if (!Array.isArray(readDays)) {
+      errors.push('Falta «readDays», la lista de días leídos.');
+    } else {
+      const bad = countBadDays(readDays);
+      if (bad > 0) {
+        errors.push(
+          `«readDays» contiene ${bad} valor(es) inválidos: deben ser enteros entre 1 y 365.`
+        );
+      } else {
+        // Formato v1 (sin año): se migra al año anterior, como el almacenamiento local.
+        readDaysByYear = migrateLegacy(readDays as number[]);
+      }
+    }
+  } else if (obj['version'] === 2) {
+    const raw = obj['readDaysByYear'];
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
       errors.push(
-        `«readDays» contiene ${bad} valor(es) inválidos: deben ser enteros entre 1 y 365.`
+        'Falta «readDaysByYear»: el objeto de días leídos por año (clave = año de 4 cifras).'
       );
+    } else {
+      const bad = countBadYears(raw as Record<string, unknown>);
+      if (bad > 0) {
+        errors.push(
+          `«readDaysByYear» contiene ${bad} año(s) inválidos: cada clave debe ser un año de 4 cifras y sus días enteros entre 1 y 365.`
+        );
+      } else {
+        readDaysByYear = sanitizeByYear(raw);
+      }
     }
   }
   if (obj['lang'] !== undefined && typeof obj['lang'] !== 'string') {
@@ -107,11 +147,9 @@ export function validateBackup(raw: string): ValidateResult {
 
   const data: BackupFile = {
     app: 'bible-a-year',
-    version: 1,
+    version: CURRENT_VERSION,
     exportedAt: typeof obj['exportedAt'] === 'string' ? obj['exportedAt'] : '',
-    readDays: readDays.filter(
-      (d): d is number => Number.isInteger(d) && (d as number) >= 1 && (d as number) <= 365
-    ),
+    readDaysByYear,
     lang: typeof obj['lang'] === 'string' ? obj['lang'] : undefined,
     editionByLang:
       editions && !Array.isArray(editions) ? (editions as Record<string, string>) : undefined
@@ -119,18 +157,23 @@ export function validateBackup(raw: string): ValidateResult {
   return { ok: true, data };
 }
 
-/** Resumen legible del respaldo para el diálogo de combinación. */
+/** Resumen legible del respaldo para el diálogo de combinación (un bloque por año). */
 export function describeBackup(data: BackupFile): string {
-  const parts: string[] = [
-    `${data.readDays.length} ${data.readDays.length === 1 ? 'día marcado' : 'días marcados'}`
-  ];
-  if (data.readDays.length > 0) {
+  const parts: string[] = [];
+  const years = Object.keys(data.readDaysByYear)
+    .map(Number)
+    .sort((a, b) => a - b);
+  for (const year of years) {
+    const days = data.readDaysByYear[year] ?? [];
+    if (days.length === 0) continue;
+    const count = `${year}: ${days.length} ${days.length === 1 ? 'día marcado' : 'días marcados'}`;
     const fmt = (day: number): string =>
       new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'long' }).format(
-        new Date(2025, 0, day)
+        new Date(year, 0, day)
       );
-    parts.push(`del ${fmt(data.readDays[0])} al ${fmt(data.readDays[data.readDays.length - 1])}`);
+    parts.push(`${count} (del ${fmt(days[0])} al ${fmt(days[days.length - 1])})`);
   }
+  if (parts.length === 0) parts.push('0 días marcados');
   const langs = data.editionByLang ? Object.keys(data.editionByLang) : data.lang ? [data.lang] : [];
   if (langs.length > 0) parts.push(`idiomas: ${langs.join(', ')}`);
   return parts.join(' · ');

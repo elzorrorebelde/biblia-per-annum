@@ -39,6 +39,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     type Reading
   } from '#lib/reading.ts';
   import { store } from '#lib/state.svelte.ts';
+  import { currentYear } from '#lib/streak.svelte.ts';
   import { readerScaleFactor } from '#lib/reader-scale.ts';
   import { layoutNotes } from '#lib/reader/margin-notes.ts';
   import { schedulePrefetch } from '#lib/reader/prefetch.ts';
@@ -755,7 +756,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   <DayPicker
     bind:open={pickerOpen}
     days={plan?.days ?? []}
-    readDays={store.readDays}
+    readDays={store.readDaysFor(currentYear)}
     current={day}
     onSelect={setDay}
   />
