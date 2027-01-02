@@ -1,5 +1,5 @@
 <!--
-Copyright 2026 Jorge Javier Araya Navarro <jorgearaya@pm.me>
+Copyright 2026-2027 Jorge Javier Araya Navarro <jorgearaya@pm.me>
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -72,7 +72,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           best: longestStreak(read),
           finalStreak: finalStreak(read, TOTAL_DAYS)
         };
-      });
+      })
+      .filter((y) => !y.closed || y.readCount > 0);
   });
 
   const done = $derived(currentRead.length);
