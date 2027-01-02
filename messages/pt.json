@@ -21,7 +21,7 @@
   "dashboard_stat_done": "Lidos",
   "dashboard_stat_record": "Recorde",
   "dashboard_stat_streak": "Sequência",
-  "dashboard_streak_hint": "Um quadrado por dia do plano: verde, lido; quadrado vazio, não lido. Os anos fechados aparecem atenuados: os dias não lidos levam uma diagonal e já não podem ser abertos.",
+  "dashboard_streak_hint": "Verde: lido. Vazio: não lido. Os anos fechados já não se abrem.",
   "dashboard_streak_title": "Histórico da sua sequência de leitura",
   "dashboard_year_final_streak": "Sequência final",
   "err_bad_editions": "«editionByLang» deve ser um objeto idioma → tradução.",

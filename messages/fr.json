@@ -21,7 +21,7 @@
   "dashboard_stat_done": "Lus",
   "dashboard_stat_record": "Record",
   "dashboard_stat_streak": "Série",
-  "dashboard_streak_hint": "Une case par jour du plan : verte, lue ; case vide, non lue. Les années passées sont atténuées : les jours non lus sont barrés et ne s’ouvrent plus.",
+  "dashboard_streak_hint": "Vert : lu. Vide : non lu. Les années passées ne s’ouvrent plus.",
   "dashboard_streak_title": "Historique de ta série de lecture",
   "dashboard_year_final_streak": "Série finale",
   "err_bad_editions": "« editionByLang » doit être un objet langue → traduction.",

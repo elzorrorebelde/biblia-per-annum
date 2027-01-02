@@ -21,7 +21,7 @@
   "dashboard_stat_done": "Gelesen",
   "dashboard_stat_record": "Rekord",
   "dashboard_stat_streak": "Serie",
-  "dashboard_streak_hint": "Ein Feld pro Tag des Plans: grün, gelesen; leeres Feld, ungelesen. Vergangene Jahre erscheinen gedimmt: ungelesene Tage sind durchgestrichen und nicht mehr zu öffnen.",
+  "dashboard_streak_hint": "Grün: gelesen. Leer: ungelesen. Vergangene Jahre lassen sich nicht mehr öffnen.",
   "dashboard_streak_title": "Verlauf deiner Leseserie",
   "dashboard_year_final_streak": "Serie am Jahresende",
   "err_bad_editions": "„editionByLang“ muss ein Objekt Sprache → Übersetzung sein.",

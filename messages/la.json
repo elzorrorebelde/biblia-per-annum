@@ -21,7 +21,7 @@
   "dashboard_stat_done": "Lecta",
   "dashboard_stat_record": "Recordum",
   "dashboard_stat_streak": "Series",
-  "dashboard_streak_hint": "Una quadrula per diem: viridis, lectum; vacua, non lectum. Anni praeteriti obscuriores: dies non lecti linea obliqua signantur neque iam aperiuntur.",
+  "dashboard_streak_hint": "Viridis: lectum. Vacua: non lectum. Anni praeteriti iam non aperiuntur.",
   "dashboard_streak_title": "Series legendi",
   "dashboard_year_final_streak": "Series finalis",
   "err_bad_editions": "«editionByLang» obiectum lingua → versio esse debet.",
